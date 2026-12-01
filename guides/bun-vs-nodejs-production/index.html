@@ -320,7 +320,7 @@ bun server.js</code></pre></figure>
           <ul class="cs-list">
             <li><strong>Dev and CI tooling:</strong> <code>bun install</code> and <code>bun test</code> cut feedback loops dramatically.</li>
             <li><strong>Scripts and internal tools:</strong> TypeScript and JSX run directly, with no build step.</li>
-            <li><strong>New HTTP services</strong> on <code>Bun.serve</code>, where fast startup and zero dependencies help, such as serverless functions or containers that scale to zero.</li>
+            <li><strong>New HTTP services</strong> on <code>Bun.serve</code>, where fast startup and zero dependencies help, such as containers that scale to zero. AWS Lambda is the exception: there Bun runs as a custom runtime and <a href="/guides/bun-aws-lambda-cold-start/">cold-starts slower than managed Node.js</a>.</li>
           </ul>
         </section>
 
@@ -425,7 +425,7 @@ coverageThreshold = 0.8</code></pre></figure>
 
         <section class="cs-related">
           <h2>Related</h2>
-          <div class="rel-grid"><a class="card rel-card" href="/guides/mcp-server-nodejs-internal-tools/"><span class="rel-kicker">AI agents & MCP</span><strong>Build an MCP server in Node.js for internal tools</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/aws-lambda-cost-optimization-rust-arm64/"><span class="rel-kicker">Serverless & AWS</span><strong>AWS Lambda cost optimization: Node.js, Rust and arm64</strong></a><a class="card rel-card" href="/work/private-ai-self-hosted-llm/"><span class="rel-kicker">Case study</span><strong>Private AI translation with self-hosted LLMs</strong></a></div>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/bun-aws-lambda-cold-start/"><span class="rel-kicker">Serverless & AWS</span><strong>Bun on AWS Lambda: cold starts vs Node.js 24</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/aws-lambda-cost-optimization-rust-arm64/"><span class="rel-kicker">Serverless & AWS</span><strong>AWS Lambda cost optimization: Node.js, Rust and arm64</strong></a><a class="card rel-card" href="/work/private-ai-self-hosted-llm/"><span class="rel-kicker">Case study</span><strong>Private AI translation with self-hosted LLMs</strong></a></div>
         </section>
       </div>
     </article>

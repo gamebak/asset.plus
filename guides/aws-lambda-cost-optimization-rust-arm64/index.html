@@ -213,7 +213,7 @@
           <ul class="cs-results">
             <li><span class="cs-check" aria-hidden="true">1</span><div><strong>Switch to arm64 (Graviton).</strong> It's cheaper per GB-second than x86 and often faster. For pure JavaScript it's a one-line change.</div></li>
             <li><span class="cs-check" aria-hidden="true">2</span><div><strong>Right-size memory.</strong> More memory also means more CPU, so sometimes more memory is <em>cheaper</em>. Measure with the open-source AWS Lambda Power Tuning tool.</div></li>
-            <li><span class="cs-check" aria-hidden="true">3</span><div><strong>Ship smaller bundles.</strong> Bundle and tree-shake with esbuild and <a href="/guides/reduce-npm-dependencies/">cut dependencies</a>. Smaller packages mean faster cold starts.</div></li>
+            <li><span class="cs-check" aria-hidden="true">3</span><div><strong>Ship smaller bundles.</strong> Bundle and tree-shake with esbuild and <a href="/guides/reduce-npm-dependencies/">cut dependencies</a>. Smaller packages mean faster cold starts. Stay on the managed Node.js runtime, too: <a href="/guides/bun-aws-lambda-cold-start/">Bun on Lambda cold-starts about 3.5× slower</a> in published tests.</div></li>
             <li><span class="cs-check" aria-hidden="true">4</span><div><strong>Do setup once.</strong> Create SDK clients and database connections outside the handler so warm invocations reuse them.</div></li>
             <li><span class="cs-check" aria-hidden="true">5</span><div><strong>Don't pay to wait.</strong> Batch work from SQS, and move long waits to Step Functions or async events instead of sleeping inside a function.</div></li>
           </ul>
@@ -293,7 +293,7 @@ cargo lambda deploy my-function</code></pre></figure>
 
         <section class="cs-related">
           <h2>Related</h2>
-          <div class="rel-grid"><a class="card rel-card" href="/guides/mcp-server-nodejs-internal-tools/"><span class="rel-kicker">AI agents & MCP</span><strong>Build an MCP server in Node.js for internal tools</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/bun-vs-nodejs-production/"><span class="rel-kicker">Runtimes</span><strong>Bun vs Node.js in production: when I choose each</strong></a><a class="card rel-card" href="/work/private-ai-self-hosted-llm/"><span class="rel-kicker">Case study</span><strong>Private AI translation with self-hosted LLMs</strong></a></div>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/bun-aws-lambda-cold-start/"><span class="rel-kicker">Serverless & AWS</span><strong>Bun on AWS Lambda: cold starts vs Node.js 24</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/bun-vs-nodejs-production/"><span class="rel-kicker">Runtimes</span><strong>Bun vs Node.js in production: when I choose each</strong></a><a class="card rel-card" href="/work/private-ai-self-hosted-llm/"><span class="rel-kicker">Case study</span><strong>Private AI translation with self-hosted LLMs</strong></a></div>
         </section>
       </div>
     </article>

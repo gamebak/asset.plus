@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bun on AWS Lambda: Cold Starts vs Node.js 24</title>
+  <meta name="description" content="In published tests, Bun on AWS Lambda cold-starts about 3.5× slower than managed Node.js. What Node.js 24, INIT billing and SnapStart change, and how to measure it yourself.">
+  <meta name="author" content="Alexandru Cobuz">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://asset.plus/guides/bun-aws-lambda-cold-start/">
+  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Asset.plus">
+  <meta property="og:url" content="https://asset.plus/guides/bun-aws-lambda-cold-start/">
+  <meta property="og:title" content="Bun on AWS Lambda: Cold Starts vs Node.js 24">
+  <meta property="og:description" content="In published tests, Bun on AWS Lambda cold-starts about 3.5× slower than managed Node.js. What Node.js 24, INIT billing and SnapStart change, and how to measure it yourself.">
+  <meta property="og:image" content="https://asset.plus/assets/cards/bun-aws-lambda-cold-start-16x9.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Cover image for “Bun on AWS Lambda: cold starts vs Node.js 24”">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@CobuzAlexandru">
+  <meta name="twitter:title" content="Bun on AWS Lambda: Cold Starts vs Node.js 24">
+  <meta name="twitter:description" content="In published tests, Bun on AWS Lambda cold-starts about 3.5× slower than managed Node.js. What Node.js 24, INIT billing and SnapStart change, and how to measure it yourself.">
+  <meta name="twitter:image" content="https://asset.plus/assets/cards/bun-aws-lambda-cold-start-16x9.jpg">
+  <meta name="twitter:image:alt" content="Cover image for “Bun on AWS Lambda: cold starts vs Node.js 24”">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://asset.plus/guides/bun-aws-lambda-cold-start/#article",
+      "headline": "Bun on AWS Lambda: cold starts vs Node.js 24",
+      "description": "In published tests, Bun on AWS Lambda cold-starts about 3.5× slower than managed Node.js. What Node.js 24, INIT billing and SnapStart change, and how to measure it yourself.",
+      "image": [
+        "https://asset.plus/assets/cards/bun-aws-lambda-cold-start-16x9.jpg",
+        "https://asset.plus/assets/cards/bun-aws-lambda-cold-start-4x3.jpg",
+        "https://asset.plus/assets/cards/bun-aws-lambda-cold-start-1x1.jpg"
+      ],
+      "datePublished": "2026-12-01T09:00:00+02:00",
+      "dateModified": "2026-12-01T09:00:00+02:00",
+      "author": {
+        "@id": "https://asset.plus/#person"
+      },
+      "publisher": {
+        "@id": "https://asset.plus/#person"
+      },
+      "mainEntityOfPage": "https://asset.plus/guides/bun-aws-lambda-cold-start/",
+      "about": [
+        "Bun",
+        "AWS Lambda",
+        "Node.js 24",
+        "Cold start",
+        "Custom runtime",
+        "Lambda SnapStart",
+        "Serverless",
+        "Performance"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://asset.plus/#person",
+      "name": "Alexandru Cobuz",
+      "url": "https://asset.plus/",
+      "jobTitle": "Senior Full-Stack Engineer",
+      "sameAs": [
+        "https://www.linkedin.com/in/alexandru-cobuz/",
+        "https://x.com/CobuzAlexandru",
+        "https://github.com/gamebak"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://asset.plus/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://asset.plus/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Bun on AWS Lambda",
+          "item": "https://asset.plus/guides/bun-aws-lambda-cold-start/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Bun faster than Node.js on AWS Lambda?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not in the published tests. In the largest one, with 70 cold starts per runtime, Bun's median cold start was 527 ms against 151 ms for AWS's managed Node.js runtime, and its median invocation took 15.2 ms against 8.1 ms. Bun runs as a custom runtime on Lambda, so it misses the optimisations AWS builds into its managed runtimes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does AWS Lambda support Bun?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not as a managed runtime. You run Bun as a custom runtime, either with the bun-lambda layer from the Bun repository on an OS-only runtime, or in your own container image. AWS doesn't patch or tune either option for you."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How fast is a Node.js 24 cold start on Lambda?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "As of December 2026 I haven't found a published Node.js 24 cold-start benchmark. Managed Node.js cold starts were around 135–150 ms for small functions in 2025 tests. Node.js 24 (nodejs24.x) ships a new Runtime Interface Client, so measure your own function: the script in this guide does that in a few minutes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Am I billed for Bun's cold start on Lambda?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Custom runtimes have always been billed for the INIT phase. Since 1 August 2025, ZIP functions on managed runtimes like Node.js are billed for it too, so both pay for cold starts. Bun's longer INIT costs a little more, but for most workloads the extra latency matters more than the extra cost."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use Lambda SnapStart with Node.js 24 or Bun?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not with the nodejs24.x ZIP runtime. Since September 2026 SnapStart works with container images, and Node.js or custom images opt in with a Dockerfile label or by implementing runtime hooks. A Bun image should qualify under the custom-image rules, but I haven't found published results. In one test SnapStart only helped Node.js functions with more than about 2 seconds of initialisation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use Bun without running it on Lambda?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, and it's usually the best trade-off. Use Bun to install, test and bundle (bun build --target node), then deploy the bundle to the managed nodejs24.x runtime. You keep Bun's fast tooling and get Node's fast cold starts on Lambda."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="Asset.plus — home">
+        <img class="logo-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="logo-text">
+          <span class="logo-name">Asset<span class="logo-dot">.</span>plus</span>
+          <span class="logo-sub">Web &amp; Software Development</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#services">Services</a>
+        <a href="/#experience">Experience</a>
+        <a href="/guides/">Guides</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+        </button>
+        <a href="/#contact" class="btn btn-primary btn-sm header-cta">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="cs">
+      <header class="cs-hero">
+        <div class="container cs-narrow">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Bun on AWS Lambda</span>
+          </nav>
+          <p class="eyebrow">Guide · Serverless &amp; AWS</p>
+          <h1>Bun on AWS Lambda: cold starts vs Node.js 24</h1>
+          <p class="cs-lead">Bun starts faster than Node.js on your laptop, so it's tempting to assume it will on Lambda too. The published numbers say otherwise: <strong>Bun's cold starts are about 3.5× slower</strong> than AWS's managed Node.js runtime. Below is everything published so far, what changed in 2025–2026 with <strong>Node.js 24, INIT billing and SnapStart</strong>, and a script to measure your own function.</p>
+          <p class="cs-byline">By <a href="/">Alexandru Cobuz</a> · Senior full-stack engineer · 8 min read · Updated <time datetime="2026-12-01">1 Dec 2026</time></p>
+        </div>
+      </header>
+
+      <div class="container cs-narrow cs-body">
+
+        <section>
+          <h2>The short answer</h2>
+          <ul class="cs-list">
+            <li><strong>Cold starts:</strong> managed Node.js wins. In the largest published test, Bun's median cold start was <strong>527 ms against 151 ms</strong>.</li>
+            <li><strong>Warm invocations:</strong> Node.js won there too, 8.1 ms against 15.2 ms median. Bun's speed on a server doesn't carry over to Lambda.</li>
+            <li><strong>Node.js 24 hasn't been benchmarked against Bun</strong> by anyone I could find. It's the current LTS runtime on Lambda, so it's the one to measure. The script below takes a few minutes.</li>
+            <li><strong>Best of both:</strong> use Bun to install, test and bundle, and deploy the output to the managed <code>nodejs24.x</code> runtime.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What the published benchmarks show</h2>
+          <p>Bun isn't a managed Lambda runtime, so every test below runs it as a custom runtime, mostly with the official <code>bun-lambda</code> layer. The most thorough test is Jason Butz's from May 2025. It recorded 1,326 invocations per runtime, 70 of them cold starts, and read the timings from Lambda's own REPORT logs.</p>
+          <figure class="cs-diagram"><svg viewBox="0 0 320 150" role="img" aria-labelledby="init-t init-d" style="min-width:0;max-width:440px;margin:0 auto"><title id="init-t">Median Lambda cold start (Init Duration) by runtime</title><desc id="init-d">Median Init Duration from Jason Butz's May 2025 benchmark: managed Node.js 151 ms, Deno in a container 203 ms, Bun with the bun-lambda layer 527 ms.</desc><text x="0" y="16" font-size="14" font-weight="600" style="fill:var(--text)">Node.js (managed runtime)</text><rect x="0" y="24" width="68.8" height="14" rx="3" style="fill:var(--accent)"><title>Node.js managed: 151 ms</title></rect><text x="75" y="36" font-size="12" style="fill:var(--text)">151 ms</text><text x="0" y="66" font-size="14" font-weight="600" style="fill:var(--text)">Deno (container image)</text><rect x="0" y="74" width="92.4" height="14" rx="3" style="fill:var(--muted)"><title>Deno container: 203 ms</title></rect><text x="99" y="86" font-size="12" style="fill:var(--text)">203 ms</text><text x="0" y="116" font-size="14" font-weight="600" style="fill:var(--text)">Bun (bun-lambda layer)</text><rect x="0" y="124" width="240" height="14" rx="3" style="fill:var(--muted)"><title>Bun layer: 527 ms</title></rect><text x="246" y="136" font-size="12" style="fill:var(--text)">527 ms</text></svg><figcaption>Median Init Duration, 70+ cold starts per runtime. Data: <a href="https://dev.to/jbutz/javascript-lambda-runtime-benchmarking-4i0o" target="_blank" rel="nofollow noopener">Jason Butz, May 2025</a>. Shorter is faster.</figcaption></figure>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Source</th><th>Setup</th><th>Bun cold start</th><th>Node.js cold start</th></tr></thead>
+              <tbody>
+                <tr><td><a href="https://dev.to/jbutz/javascript-lambda-runtime-benchmarking-4i0o" target="_blank" rel="nofollow noopener">Jason Butz</a>, May 2025</td><td>bun-lambda layer vs managed Node.js, 70 cold starts each, SHA3 hashing</td><td>527 ms median, 603 ms p90</td><td>151 ms median, 160 ms p90</td></tr>
+                <tr><td><a href="https://dev.to/aws-builders/javascript-lambda-functions-using-a-bun-custom-runtime-46hm" target="_blank" rel="nofollow noopener">Jason Butz</a>, Apr 2025</td><td>bun-lambda layer, JWT signing, 3 cold starts</td><td>629 ms average</td><td>135 ms average (Node.js 22)</td></tr>
+                <tr><td><a href="https://dev.to/slsbytheodo/aws-lambda-meets-bun-through-sst-prime-time-or-just-prime-hype-2pb2" target="_blank" rel="nofollow noopener">Serverless By Theodo</a>, Sep 2023</td><td>bun-lambda layer via SST, arm64, 1,024 MB</td><td>About 500 ms</td><td>Not given. Warm Bun was about 2× slower</td></tr>
+                <tr><td><a href="https://lumigo.io/blog/is-bun-the-next-big-thing-for-aws-lambda-a-thorough-investigation/" target="_blank" rel="nofollow noopener">Lumigo (Yan Cui)</a>, Sep 2023</td><td>Review of earlier benchmarks</td><td colspan="2">Bun's cold starts are much higher because a custom runtime misses Lambda's built-in optimisations</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Warm invocations in the May 2025 test followed the same pattern: a median of <strong>8.1 ms for Node.js</strong> against <strong>15.2 ms for Bun</strong>. Deno, running in a container image, was fastest at 6.7 ms.</p>
+          <p>You'll also find a 2026 post claiming Bun is "3× faster than Node.js 22" on Lambda. It says it was written by AI, it times the call from the client (network and SDK included), and it doesn't show the function code. I left it out.</p>
+        </section>
+
+        <section>
+          <h2>Why Bun is slower on Lambda</h2>
+          <ul class="cs-list">
+            <li><strong>It's a custom runtime.</strong> AWS tunes and caches its managed runtimes. A custom runtime starts from your layer or image, so the Bun binary has to start from scratch on every cold start.</li>
+            <li><strong>The adapter adds a layer.</strong> The <code>bun-lambda</code> runtime receives each Lambda event and turns it into a web <code>Request</code> for your <code>fetch</code> handler. Non-HTTP events (SQS, S3, EventBridge) arrive as the request body.</li>
+            <li><strong>Bun's strengths don't apply.</strong> Bun is fast at serving lots of HTTP requests from one long-running process. A Lambda environment handles one request at a time, so there's little for Bun to win there.</li>
+          </ul>
+          <p>This is specific to Lambda. On containers that keep running, like Fargate, Cloud Run or a VPS, there's no custom runtime layer in the way, and one process serves many requests. For that comparison, see <a href="/guides/bun-vs-nodejs-production/">Bun vs Node.js in production</a>.</p>
+        </section>
+
+        <section>
+          <h2>What changed with Node.js 24 on Lambda</h2>
+          <p>AWS <a href="https://aws.amazon.com/about-aws/whats-new/2025/11/aws-lambda-nodejs-24/" target="_blank" rel="nofollow noopener">added Node.js 24</a> on 25 November 2025, as the <code>nodejs24.x</code> managed runtime and as a container base image, both on Amazon Linux 2023.</p>
+          <ul class="cs-list">
+            <li><strong>New Runtime Interface Client.</strong> The code that connects your handler to Lambda was rewritten for this runtime.</li>
+            <li><strong>Callback handlers are gone.</strong> A handler with a <code>callback</code> parameter fails with <code>Runtime.CallbackHandlerDeprecated</code>. Use <code>async</code> handlers.</li>
+            <li><strong>Supported until 2028.</strong> AWS lists 30 April 2028 as the deprecation date, so it's the runtime to target for new functions.</li>
+          </ul>
+          <p>I haven't found a published cold-start comparison of <code>nodejs24.x</code> against <code>nodejs22.x</code> or Bun. If cold starts matter to you, measure your own function. That's more useful than any benchmark anyway, because your dependencies and bundle size affect the result more than the runtime version does.</p>
+        </section>
+
+        <section>
+          <h2>Do cold starts cost more now?</h2>
+          <p>Since <a href="https://aws.amazon.com/blogs/compute/aws-lambda-standardizes-billing-for-init-phase" target="_blank" rel="nofollow noopener">1 August 2025</a>, Lambda bills the INIT phase for ZIP functions on managed runtimes too. Custom runtimes like Bun's were always billed for it. So both runtimes pay for cold starts, and Bun simply has a longer one.</p>
+          <p>An example with the May 2025 numbers: 1 million invocations a month, 1% of them cold starts, 1,024 MB on arm64 at $0.0000133334 per GB-second:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Extra time with Bun</th><th>Calculation</th><th>Extra cost per month</th></tr></thead>
+              <tbody>
+                <tr><td>Cold starts: 376 ms longer</td><td>10,000 × 0.376 s × 1 GB</td><td>About $0.05</td></tr>
+                <tr><td>Invocations: about 7 ms longer</td><td>1,000,000 × 0.007 s × 1 GB</td><td>About $0.09</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>So the bill isn't the problem: about 14 cents per million calls. The problem is latency. A user who hits a cold start waits almost 400 ms longer, and for an API behind API Gateway that's very noticeable. My <a href="/guides/aws-lambda-cost-optimization-rust-arm64/">Lambda cost optimization guide</a> covers the changes that move the bill much more: arm64, right-sizing memory and smaller bundles.</p>
+        </section>
+
+        <section>
+          <h2>Does SnapStart change the picture?</h2>
+          <p>SnapStart restores a function from a snapshot taken after initialisation, so the INIT phase doesn't run again on each cold start. Until September 2026 it only worked with Java, Python and .NET. On 2 September 2026 AWS <a href="https://aws.amazon.com/about-aws/whats-new/2026/07/aws-lambda-snapstart-container/" target="_blank" rel="nofollow noopener">added SnapStart for container images</a>:</p>
+          <ul class="cs-list">
+            <li><strong>Not for the <code>nodejs24.x</code> ZIP runtime.</strong> The <a href="https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html" target="_blank" rel="nofollow noopener">SnapStart docs</a> still list it as unsupported.</li>
+            <li><strong>Node.js container images can opt in</strong> with <code>LABEL com.amazonaws.lambda.feature.snapstart="Allow"</code> in the Dockerfile, or by implementing the <a href="https://docs.aws.amazon.com/lambda/latest/dg/snapstart-runtime-hooks-custom.html" target="_blank" rel="nofollow noopener">runtime hooks</a>.</li>
+            <li><strong>Custom base images follow the same rules,</strong> so a Bun container image should be able to opt in too. I haven't found anyone who has published results for Bun with SnapStart.</li>
+          </ul>
+          <p>Don't expect it to help a small function. In a <a href="https://dev.classmethod.jp/en/articles/lambda-snapstart-container-benchmark/" target="_blank" rel="nofollow noopener">September 2026 test by Classmethod</a> with a Node.js 22 container image, a minimal function took 274 ms without SnapStart and 418 ms with it. It only paid off with heavy initialisation: a function that took 2.1 s to initialise restored in 546 ms.</p>
+          <p>SnapStart also has its own costs and limits: a charge for keeping each snapshot cached (minimum 3 hours per published version), a charge per restore, it only works on published versions, and publishing took about a minute in that test. Use it for functions that load something large at startup, not as a general fix.</p>
+        </section>
+
+        <section>
+          <h2>Measure it yourself</h2>
+          <p>Your dependencies and bundle size affect cold starts more than the runtime does, so measure your own function. Deploy the same small handler on both runtimes with the same memory and architecture, then force cold starts and read <code>Init Duration</code> from the REPORT log line.</p>
+          <figure class="cs-code"><figcaption>JavaScript · index.mjs (Node.js 24)</figcaption><pre><code>export const handler = async () =&gt; ({
+  runtime: "node",
+  version: process.version,
+});</code></pre></figure>
+          <figure class="cs-code"><figcaption>TypeScript · handler.ts (Bun, bun-lambda layer)</figcaption><pre><code>export default {
+  async fetch(request: Request): Promise&lt;Response&gt; {
+    return Response.json({ runtime: "bun", version: Bun.version });
+  },
+};</code></pre></figure>
+          <p>Build and publish the Bun layer once, following the <a href="https://github.com/oven-sh/bun/tree/main/packages/bun-lambda" target="_blank" rel="nofollow noopener">bun-lambda README</a>, then deploy both functions. The README still mentions Amazon Linux 2; for a new function I'd use <code>provided.al2023</code>, the current OS-only runtime.</p>
+          <figure class="cs-code"><figcaption>Shell · deploy both functions</figcaption><pre><code># Bun layer (once per region and architecture)
+git clone --filter=blob:none --sparse https://github.com/oven-sh/bun.git
+git -C bun sparse-checkout set packages/bun-lambda
+cd bun/packages/bun-lambda &amp;&amp; bun install
+bun run publish-layer -- --arch aarch64 --region eu-central-1
+cd -
+
+ROLE=arn:aws:iam::&lt;account-id&gt;:role/&lt;lambda-basic-execution-role&gt;
+
+# Node.js 24
+zip node.zip index.mjs
+aws lambda create-function --function-name cold-node24 \
+  --runtime nodejs24.x --architectures arm64 --memory-size 1024 \
+  --handler index.handler --zip-file fileb://node.zip --role "$ROLE"
+
+# Bun
+bun build handler.ts --outfile ./dist/handler.js
+(cd dist &amp;&amp; zip ../bun.zip handler.js)
+aws lambda create-function --function-name cold-bun \
+  --runtime provided.al2023 --architectures arm64 --memory-size 1024 \
+  --handler handler.fetch --zip-file fileb://bun.zip --role "$ROLE" \
+  --layers &lt;bun-layer-version-arn&gt;</code></pre></figure>
+          <p>Changing an environment variable forces Lambda to start a fresh environment, so every run below is a real cold start:</p>
+          <figure class="cs-code"><figcaption>Shell · cold-starts.sh</figcaption><pre><code>#!/usr/bin/env bash
+# Usage: ./cold-starts.sh &lt;function-name&gt; [runs]
+# Use test functions only: this replaces the function's environment variables.
+set -euo pipefail
+fn="$1"; runs="${2:-30}"
+
+for i in $(seq 1 "$runs"); do
+  aws lambda update-function-configuration --function-name "$fn" \
+    --environment "Variables={COLD_START_RUN=$i}" &gt; /dev/null
+  aws lambda wait function-updated --function-name "$fn"
+  aws lambda invoke --function-name "$fn" --log-type Tail \
+    --query LogResult --output text /dev/null \
+    | base64 --decode | grep -o 'Init Duration: [0-9.]* ms'
+done | awk '{print $3}' | sort -n \
+  | awk '{v[NR]=$1} END {print "cold starts:", NR, " median:", v[int((NR+1)/2)], "ms  p90:", v[int(NR*0.9+0.5)], "ms"}'</code></pre></figure>
+          <p>Run it for both functions, for example <code>./cold-starts.sh cold-node24 30</code> and <code>./cold-starts.sh cold-bun 30</code>. That's 60 short invocations, which costs a fraction of a cent. Delete the functions and the layer afterwards. To test your real function, deploy a copy of it instead of the hello-world handler.</p>
+        </section>
+
+        <section>
+          <h2>Which one should you use?</h2>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Your situation</th><th>Use</th><th>Why</th></tr></thead>
+              <tbody>
+                <tr><td>APIs and anything a user waits for</td><td>Managed <code>nodejs24.x</code>, arm64, bundled</td><td>Fastest published cold starts, patched by AWS</td></tr>
+                <tr><td>You like Bun's tooling</td><td>Bun to build and test, Node.js 24 to run</td><td><code>bun build --target node</code> gives you a bundle for the managed runtime</td></tr>
+                <tr><td>You depend on Bun-only APIs, like <code>bun:sqlite</code></td><td>Bun in a container on Fargate or Cloud Run, or the Lambda layer if a 0.5 s cold start is acceptable</td><td>A long-running container plays to Bun's strengths</td></tr>
+                <tr><td>Heavy startup, like loading models or large files</td><td>Container image with SnapStart, measured on your function</td><td>SnapStart helped in tests only when initialisation took 2 s or more</td></tr>
+                <tr><td>Background jobs: queues, cron, batch</td><td>Either</td><td>Nobody waits for the cold start, and the cost difference is cents</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h2>About these numbers</h2>
+          <ul class="cs-list">
+            <li>All benchmark figures here come from the linked sources. I haven't run my own Bun-on-Lambda benchmark for this article; the script above is how to do it.</li>
+            <li>The sources used different workloads, memory sizes and Bun versions, and several didn't publish them. Compare the ratios, not the exact milliseconds.</li>
+            <li>The 2023 results come from early Bun versions. The 2025 results are newer, but they still use the layer approach, which hasn't changed in principle: Bun is still a custom runtime.</li>
+          </ul>
+        </section>
+
+        <section class="cs-faq">
+          <h2>FAQ</h2>
+          <details>
+            <summary>Is Bun faster than Node.js on AWS Lambda?</summary>
+            <p>Not in the published tests. In the largest one, with 70 cold starts per runtime, Bun's median cold start was 527 ms against 151 ms for AWS's managed Node.js runtime, and its median invocation took 15.2 ms against 8.1 ms. Bun runs as a custom runtime on Lambda, so it misses the optimisations AWS builds into its managed runtimes.</p>
+          </details>
+          <details>
+            <summary>Does AWS Lambda support Bun?</summary>
+            <p>Not as a managed runtime. You run Bun as a custom runtime, either with the bun-lambda layer from the Bun repository on an OS-only runtime, or in your own container image. AWS doesn't patch or tune either option for you.</p>
+          </details>
+          <details>
+            <summary>How fast is a Node.js 24 cold start on Lambda?</summary>
+            <p>As of December 2026 I haven't found a published Node.js 24 cold-start benchmark. Managed Node.js cold starts were around 135–150 ms for small functions in 2025 tests. Node.js 24 (nodejs24.x) ships a new Runtime Interface Client, so measure your own function: the script in this guide does that in a few minutes.</p>
+          </details>
+          <details>
+            <summary>Am I billed for Bun's cold start on Lambda?</summary>
+            <p>Yes. Custom runtimes have always been billed for the INIT phase. Since 1 August 2025, ZIP functions on managed runtimes like Node.js are billed for it too, so both pay for cold starts. Bun's longer INIT costs a little more, but for most workloads the extra latency matters more than the extra cost.</p>
+          </details>
+          <details>
+            <summary>Can I use Lambda SnapStart with Node.js 24 or Bun?</summary>
+            <p>Not with the nodejs24.x ZIP runtime. Since September 2026 SnapStart works with container images, and Node.js or custom images opt in with a Dockerfile label or by implementing runtime hooks. A Bun image should qualify under the custom-image rules, but I haven't found published results. In one test SnapStart only helped Node.js functions with more than about 2 seconds of initialisation.</p>
+          </details>
+          <details>
+            <summary>Can I use Bun without running it on Lambda?</summary>
+            <p>Yes, and it's usually the best trade-off. Use Bun to install, test and bundle (bun build --target node), then deploy the bundle to the managed nodejs24.x runtime. You keep Bun's fast tooling and get Node's fast cold starts on Lambda.</p>
+          </details>
+        </section>
+
+        <aside class="cs-cta">
+          <div>
+            <p class="eyebrow">Work with me</p>
+            <h2>Lambda cold starts hurting your users?</h2>
+            <p>I review serverless architectures and cut cost and latency: runtime choice, arm64 migrations, bundle slimming, and Rust for the hot paths. Freelance &amp; contract, remote (EU, CET).</p>
+          </div>
+          <div class="cs-cta-actions">
+            <a href="/#contact" class="btn btn-primary">Get in touch</a>
+            <a href="/#services" class="btn btn-ghost">See services</a>
+          </div>
+        </aside>
+
+        <section class="cs-related">
+          <h2>Related</h2>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/aws-lambda-cost-optimization-rust-arm64/"><span class="rel-kicker">Serverless & AWS</span><strong>AWS Lambda cost optimization: Node.js, Rust and arm64</strong></a><a class="card rel-card" href="/guides/bun-vs-nodejs-production/"><span class="rel-kicker">Runtimes</span><strong>Bun vs Node.js in production: when I choose each</strong></a><a class="card rel-card" href="/guides/bun-memory-usage-profiling/"><span class="rel-kicker">Runtimes</span><strong>Bun memory usage: find leaks and slow code with profiling</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a></div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="footer-year">2026</span> Asset.plus · Alexandru Cobuz</span>
+      <a href="/guides/" class="footer-link">All guides →</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>
