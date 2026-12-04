@@ -243,9 +243,12 @@ npx depcheck</code></pre></figure>
                 <tr><td><code>rimraf</code></td><td><code>fs.rm(path, { recursive: true })</code></td><td>Node 14.14+</td></tr>
                 <tr><td><code>lodash.clonedeep</code></td><td><code>structuredClone()</code></td><td>Node 17+, browsers</td></tr>
                 <tr><td><code>moment</code></td><td><code>Intl.DateTimeFormat</code></td><td>Node, browsers</td></tr>
+                <tr><td><code>glob</code>, <code>fast-glob</code></td><td><code>fs.glob()</code>, <code>fs.globSync()</code></td><td>Node 22+</td></tr>
+                <tr><td><code>ws</code> (as a client)</td><td><code>WebSocket</code></td><td>Node 22+, browsers</td></tr>
               </tbody>
             </table>
           </div>
+          <p>Still on Node 20? It's past end of life, and upgrading unlocks more of these. Here's <a href="/guides/node-20-end-of-life-upgrade-node-24/">how to upgrade from Node 20 to Node 24</a>.</p>
         </section>
 
         <section>

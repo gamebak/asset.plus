@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Node.js 20 End of Life: How to Upgrade to Node 24 (or Bun)</title>
+  <meta name="description" content="Node.js 20 reached end of life on 30 April 2026. I tested what breaks on Node 24, how to fix it step by step, and when switching to Bun instead makes sense.">
+  <meta name="author" content="Alexandru Cobuz">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://asset.plus/guides/node-20-end-of-life-upgrade-node-24/">
+  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Asset.plus">
+  <meta property="og:url" content="https://asset.plus/guides/node-20-end-of-life-upgrade-node-24/">
+  <meta property="og:title" content="Node.js 20 is end of life: how to upgrade to Node 24 (or Bun)">
+  <meta property="og:description" content="Node.js 20 reached end of life on 30 April 2026. I tested what breaks on Node 24, how to fix it step by step, and when switching to Bun instead makes sense.">
+  <meta property="og:image" content="https://asset.plus/assets/cards/node-20-end-of-life-upgrade-node-24-16x9.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Cover image for “Node.js 20 is end of life: how to upgrade to Node 24 (or Bun)”">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@CobuzAlexandru">
+  <meta name="twitter:title" content="Node.js 20 is end of life: how to upgrade to Node 24 (or Bun)">
+  <meta name="twitter:description" content="Node.js 20 reached end of life on 30 April 2026. I tested what breaks on Node 24, how to fix it step by step, and when switching to Bun instead makes sense.">
+  <meta name="twitter:image" content="https://asset.plus/assets/cards/node-20-end-of-life-upgrade-node-24-16x9.jpg">
+  <meta name="twitter:image:alt" content="Cover image for “Node.js 20 is end of life: how to upgrade to Node 24 (or Bun)”">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://asset.plus/guides/node-20-end-of-life-upgrade-node-24/#article",
+      "headline": "Node.js 20 is end of life: how to upgrade to Node 24 (or Bun)",
+      "description": "Node.js 20 reached end of life on 30 April 2026. I tested what breaks on Node 24, how to fix it step by step, and when switching to Bun instead makes sense.",
+      "image": [
+        "https://asset.plus/assets/cards/node-20-end-of-life-upgrade-node-24-16x9.jpg",
+        "https://asset.plus/assets/cards/node-20-end-of-life-upgrade-node-24-4x3.jpg",
+        "https://asset.plus/assets/cards/node-20-end-of-life-upgrade-node-24-1x1.jpg"
+      ],
+      "datePublished": "2026-12-03T09:00:00+02:00",
+      "dateModified": "2026-12-03T09:00:00+02:00",
+      "author": {
+        "@id": "https://asset.plus/#person"
+      },
+      "publisher": {
+        "@id": "https://asset.plus/#person"
+      },
+      "mainEntityOfPage": "https://asset.plus/guides/node-20-end-of-life-upgrade-node-24/",
+      "about": [
+        "Node.js 20 end of life",
+        "Node.js 24",
+        "Node.js 26",
+        "Node.js upgrade",
+        "Node.js migration",
+        "Bun",
+        "OpenSSL 3.5",
+        "native addons",
+        "AWS Lambda"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://asset.plus/#person",
+      "name": "Alexandru Cobuz",
+      "url": "https://asset.plus/",
+      "jobTitle": "Senior Full-Stack Engineer",
+      "sameAs": [
+        "https://www.linkedin.com/in/alexandru-cobuz/",
+        "https://x.com/CobuzAlexandru",
+        "https://github.com/gamebak"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://asset.plus/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://asset.plus/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Node 20 to Node 24",
+          "item": "https://asset.plus/guides/node-20-end-of-life-upgrade-node-24/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "When did Node.js 20 reach end of life?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On 30 April 2026. Node.js 20 no longer gets security fixes or bug fixes. Node 22 is supported until 30 April 2027, Node 24 until 30 April 2028 and Node 26 until 30 April 2029."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I upgrade from Node 20 straight to Node 24?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, there is no need to deploy Node 22 in between. Do use Node 22 as a test step: run your tests on it with --throw-deprecation, which turns most APIs that Node 24 removes into errors while they still exist."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I upgrade to Node 24 or Node 26?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Node 26 has been the active LTS since October 2026 and is supported a year longer, until April 2029. Node 24 is in maintenance until April 2028 and has had more time for libraries to catch up. Pick 26 if all your dependencies and platforms support it, otherwise 24."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What breaks when upgrading from Node 20 to Node 24?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In my tests: import assertions (assert { type: \"json\" }), crypto.createCipher, util.isString and the other util.is* helpers, process.assert, fs.truncate with a file descriptor, tls.createSecurePair, TLS certificates with 1024-bit RSA keys, and native addons that weren't rebuilt. dirent.path doesn't throw, it silently becomes undefined."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is it still safe to run Node.js 20?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Your app keeps running, but new vulnerabilities in Node 20 won't be fixed. Hosting platforms are retiring it too: on AWS Lambda, nodejs20.x has been deprecated since 30 April 2026."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I switch to Bun instead of upgrading Node.js?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only if you have a reason beyond the upgrade, such as faster installs, tests and start-up for a small service with mainstream dependencies. Bun runs most Node code, but not everything: in my test it refused better-sqlite3 and has no crypto.createCipher. On AWS Lambda, stay on the managed Node.js runtime."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="Asset.plus — home">
+        <img class="logo-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="logo-text">
+          <span class="logo-name">Asset<span class="logo-dot">.</span>plus</span>
+          <span class="logo-sub">Web &amp; Software Development</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#services">Services</a>
+        <a href="/#experience">Experience</a>
+        <a href="/guides/">Guides</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+        </button>
+        <a href="/#contact" class="btn btn-primary btn-sm header-cta">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="cs">
+      <header class="cs-hero">
+        <div class="container cs-narrow">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Node 20 to Node 24</span>
+          </nav>
+          <p class="eyebrow">Guide · Runtimes</p>
+          <h1>Node.js 20 is end of life: how to upgrade to Node 24 (or Bun)</h1>
+          <p class="cs-lead"><strong>Node.js 20 reached end of life on 30 April 2026.</strong> It still runs, but it no longer gets security fixes. The official migration guides only cover one version at a time, so I ran the same set of old Node 20 code on Node 20, 22, 24 and Bun to see <strong>exactly what breaks</strong>, and how to fix it before you switch.</p>
+          <p class="cs-byline">By <a href="/">Alexandru Cobuz</a> · Senior full-stack engineer · 11 min read</p>
+        </div>
+      </header>
+
+      <div class="container cs-narrow cs-body">
+
+        <section>
+          <h2>The short answer</h2>
+          <ul class="cs-list">
+            <li><strong>Go straight from 20 to 24.</strong> You don't need to deploy Node 22 in between, but it's a useful test step.</li>
+            <li><strong>Most code runs unchanged.</strong> In my test, 8 old APIs broke on Node 24. Every fix also works on Node 20, so you can ship the fixes first and switch versions later.</li>
+            <li><strong>Watch for the silent one:</strong> <code>dirent.path</code> doesn't throw on Node 24, it just becomes <code>undefined</code>.</li>
+            <li><strong>Rebuild native addons</strong> and check old TLS certificates: Node 24 rejects 1024-bit RSA keys.</li>
+            <li><strong>Bun is a real alternative</strong> for small services with mainstream dependencies, but not a shortcut: it has its own gaps, and on AWS Lambda managed Node.js is faster.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Why upgrade now</h2>
+          <figure class="cs-diagram"><svg viewBox="0 0 320 196" role="img" aria-labelledby="eol-t eol-d" style="min-width:0;max-width:440px;margin:0 auto"><title id="eol-t">Node.js support end dates</title><desc id="eol-d">Node.js 20 support ended in April 2026. Node 22 is supported until April 2027, Node 24 until April 2028 and Node 26 until April 2029.</desc><line x1="119.5" y1="22" x2="119.5" y2="190" stroke-width="2" stroke-dasharray="4 4" style="stroke:var(--text);opacity:.6"/><text x="119.5" y="14" font-size="13" font-weight="600" text-anchor="middle" style="fill:var(--text)" data-month-now>Dec 2026</text><text x="0" y="47" font-size="15" font-weight="600" style="fill:var(--text)">Node 20</text><rect x="70" y="35" width="18" height="16" rx="3" style="fill:var(--muted)"/><text x="94" y="48" font-size="13" style="fill:var(--muted)">Apr 2026</text><text x="0" y="89" font-size="15" font-weight="600" style="fill:var(--text)">Node 22</text><rect x="70" y="77" width="72" height="16" rx="3" style="fill:var(--muted)"/><text x="148" y="90" font-size="13" style="fill:var(--text)">Apr 2027</text><text x="0" y="131" font-size="15" font-weight="600" style="fill:var(--text)">Node 24</text><rect x="70" y="119" width="126" height="16" rx="3" style="fill:var(--accent)"/><text x="202" y="132" font-size="13" style="fill:var(--text)">Apr 2028</text><text x="0" y="173" font-size="15" font-weight="600" style="fill:var(--text)">Node 26</text><rect x="70" y="161" width="180" height="16" rx="3" style="fill:var(--accent);opacity:.55"/><text x="256" y="174" font-size="13" style="fill:var(--text)">Apr 2029</text></svg><figcaption>When each version stops getting security fixes. Node 20 is already past it; the dashed line is today.</figcaption></figure>
+          <p>The <a href="https://github.com/nodejs/release#release-schedule" target="_blank" rel="nofollow noopener">Node.js release schedule</a> lists Node 20 as end of life since 30 April 2026. Your app won't stop working, but every month adds risk:</p>
+          <ul class="cs-list">
+            <li><strong>Security:</strong> new vulnerabilities in Node 20, its OpenSSL or its HTTP parser won't be fixed. Security audits and customer questionnaires ask about end-of-life runtimes.</li>
+            <li><strong>Hosting:</strong> platforms retire old runtimes. On AWS Lambda, <code>nodejs20.x</code> has been <a href="https://docs.aws.amazon.com/lambda/latest/dg/runtime-support-policy.html" target="_blank" rel="nofollow noopener">deprecated since 30 April 2026</a>, and you won't be able to create new functions on it from 29 July 2027 or update existing ones from 31 August 2027.</li>
+            <li><strong>Libraries:</strong> new major versions of popular packages drop Node 20 from their <code>engines</code>, so you get stuck on old versions with their own unfixed bugs.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Node 24 or Node 26?</h2>
+          <p>Since 28 October 2026, <strong>Node 26 is the active LTS</strong>, and Node 24 has moved to maintenance. Both get security fixes, so either is a valid target:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th></th><th>Node 24 “Krypton”</th><th>Node 26 “Lithium”</th></tr></thead>
+              <tbody>
+                <tr><td>Status today</td><td>Maintenance LTS</td><td>Active LTS</td></tr>
+                <tr><td>Security fixes until</td><td>30 April 2028</td><td>30 April 2029</td></tr>
+                <tr><td>Library support</td><td>Out since May 2025, widely tested</td><td>Out since May 2026, newer</td></tr>
+                <tr><td>AWS Lambda</td><td><code>nodejs24.x</code></td><td><code>nodejs26.x</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>My rule: <strong>pick 26 if all your dependencies and platforms already support it</strong>, because you get a year more before the next upgrade. Otherwise go to 24. It's the smaller, better-tested step, and moving from 24 to 26 later is a much smaller job than this one. The tests and fixes below are for Node 24. Going to 26, apply them too, then also read the Node 26 release notes.</p>
+          <p>One more reason to plan ahead: from Node 27, Node.js <a href="https://nodejs.org/en/blog/announcements/evolving-the-nodejs-release-schedule" target="_blank" rel="nofollow noopener">moves to one major release a year</a>, and every release becomes LTS.</p>
+        </section>
+
+        <section>
+          <h2>What breaks: I tested it</h2>
+          <p>I wrote a small script for each API that was removed or changed between Node 20 and 24, using it the way old code typically does, and ran every script on Node 20, 22, 24 and Bun:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Old code</th><th>Node 20</th><th>Node 22</th><th>Node 24</th><th>Bun</th></tr></thead>
+              <tbody>
+                <tr><td>JSON import with <code>assert { type: "json" }</code></td><td>Works</td><td><strong>SyntaxError</strong></td><td><strong>SyntaxError</strong></td><td>Works</td></tr>
+                <tr><td><code>crypto.createCipher()</code></td><td>Warns</td><td><strong>Removed</strong></td><td><strong>Removed</strong></td><td><strong>Missing</strong></td></tr>
+                <tr><td><code>util.isString()</code> and other <code>util.is*</code></td><td>Works</td><td>Warns</td><td><strong>Removed</strong></td><td>Works</td></tr>
+                <tr><td><code>process.assert()</code></td><td>Warns</td><td>Warns</td><td><strong>Removed</strong></td><td>Works</td></tr>
+                <tr><td><code>fs.truncate(fd, len)</code> with a file descriptor</td><td>Warns</td><td>Warns</td><td><strong>Throws</strong></td><td>Works</td></tr>
+                <tr><td><code>tls.createSecurePair()</code></td><td>Warns</td><td>Warns</td><td><strong>Removed</strong></td><td><strong>Missing</strong></td></tr>
+                <tr><td>TLS with a 1024-bit RSA certificate</td><td>Works</td><td>Works</td><td><strong>“ee key too small”</strong></td><td>Works</td></tr>
+                <tr><td><code>dirent.path</code> from <code>readdir</code></td><td>Works</td><td>Works</td><td><strong><code>undefined</code>, no error</strong></td><td>Works</td></tr>
+                <tr><td><code>url.parse()</code></td><td>Works</td><td>Works</td><td>Warns</td><td>Warns</td></tr>
+                <tr><td><code>util._extend()</code></td><td>Works</td><td>Warns</td><td>Warns</td><td>Works</td></tr>
+                <tr><td><code>require("punycode")</code></td><td>Works</td><td>Warns</td><td>Warns</td><td>Works</td></tr>
+                <tr><td><code>fs.R_OK</code>, <code>SlowBuffer</code>, <code>spawn(cmd, args, { shell: true })</code></td><td>Works</td><td>Works</td><td>Warns</td><td>Works</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>“Warns” means the code still runs but prints a deprecation warning, which is usually a sign the API will be removed in a later version. Two results stand out:</p>
+          <ul class="cs-list">
+            <li><strong><code>dirent.path</code> is the dangerous one.</strong> Every other removal crashes loudly. This one returns <code>undefined</code>, so code that builds file paths from it quietly produces wrong paths, such as <code>"undefined/report.pdf"</code>.</li>
+            <li><strong>The 1024-bit certificate.</strong> Node 24 ships OpenSSL 3.5 with a stricter default security level. A server or client that loads an old certificate with a 1024-bit RSA key now fails with <code>ee key too small</code>. Look in internal services, test fixtures and connections to old partner systems.</li>
+          </ul>
+          <p>What still works: <code>require()</code> of an ES module runs on all of them, including Node 20.19. <code>new Buffer()</code> still only warns, as it has for years. Bun, interestingly, accepts most of the old code that Node 24 rejects, which matters if you consider it as the alternative route below.</p>
+        </section>
+
+        <section>
+          <h2>The upgrade path</h2>
+          <figure class="cs-diagram"><svg viewBox="0 0 320 258" role="img" aria-labelledby="mig-t mig-d" style="min-width:0;max-width:440px;margin:0 auto"><title id="mig-t">Node 20 to Node 24 upgrade path</title><desc id="mig-d">Four steps: find the old APIs, fix them while still on Node 20, test on Node 22 with deprecations as errors, then rebuild dependencies and deploy on Node 24.</desc><g class="d-box"><rect x="10" y="4" width="300" height="46" rx="10"/><text x="26" y="33">1. Audit</text><text class="d-sub" x="294" y="33" text-anchor="end">count old APIs</text></g><g class="d-arrow"><path d="M160 52V70"/><path d="M155 64l5 6 5-6"/></g><g class="d-box"><rect x="10" y="72" width="300" height="46" rx="10"/><text x="26" y="101">2. Fix on Node 20</text><text class="d-sub" x="294" y="101" text-anchor="end">ship as usual</text></g><g class="d-arrow"><path d="M160 120V138"/><path d="M155 132l5 6 5-6"/></g><g class="d-box"><rect x="10" y="140" width="300" height="46" rx="10"/><text x="26" y="169">3. Test on Node 22</text><text class="d-sub" x="294" y="169" text-anchor="end">--throw-deprecation</text></g><g class="d-arrow"><path d="M160 188V206"/><path d="M155 200l5 6 5-6"/></g><g class="d-box d-accent"><rect x="10" y="208" width="300" height="46" rx="10"/><text x="26" y="237">4. Node 24</text><text class="d-sub" x="294" y="237" text-anchor="end">rebuild · deploy</text></g></svg><figcaption>Steps 1 to 3 happen while production still runs Node 20, so the switch itself becomes a small change.</figcaption></figure>
+        </section>
+
+        <section>
+          <h2>Step 1: measure the job</h2>
+          <p>Count the files that use APIs that changed. Run this from the project root, with your source folder as the argument:</p>
+          <figure class="cs-code"><figcaption>Shell · node24-audit.sh</figcaption><pre><code>#!/bin/bash
+SRC=${1:-src}
+for pattern in \
+  &#x27;assert *\{ *type&#x27; \
+  &#x27;createCipher\(|createDecipher\(&#x27; \
+  &#x27;util\.(is[A-Z][a-zA-Z]*|_extend|log)\(&#x27; \
+  &#x27;process\.assert\(&#x27; \
+  &#x27;withFileTypes&#x27; \
+  &#x27;fs\.truncate\(&#x27; \
+  &#x27;createSecurePair&#x27; \
+  &#x27;SlowBuffer&#x27; \
+  &#x27;url\.parse\(&#x27; \
+  &#x27;fs\.[FRWX]_OK&#x27; \
+  &#x27;new Buffer\(&#x27; \
+  &#x27;experimental-permission&#x27;
+do
+  printf &#x27;%-42s %s\n&#x27; &quot;$pattern&quot; \
+    &quot;$(grep -rElI --exclude-dir=node_modules &quot;$pattern&quot; &quot;$SRC&quot; | wc -l)&quot;
+done
+
+echo &quot;Native addons to rebuild:&quot;
+find node_modules -name &#x27;*.node&#x27; -not -path &#x27;*/test/*&#x27; \
+  | sed &#x27;s|/build/.*||; s|/prebuilds/.*||&#x27; | sort -u</code></pre></figure>
+          <p>The number is how many files match each pattern. <code>withFileTypes</code> is there because it's how you get <code>dirent</code> objects. Check each match for <code>.path</code> by hand, since the plain word “path” is everywhere. The last part lists packages with compiled native code, such as <code>better-sqlite3</code>, <code>bcrypt</code> or <code>sharp</code>.</p>
+          <p>Also check your dependencies. A package that still calls <code>punycode</code> or <code>url.parse()</code> prints warnings on every start, and an old one may call removed APIs. <code>npm outdated</code> and the <code>engines</code> field of your main dependencies tell you what needs a bump.</p>
+        </section>
+
+        <section>
+          <h2>Step 2: fix the breaking changes while still on Node 20</h2>
+          <p>Every fix below runs on Node 20, 22 and 24 (I ran them on all three, and on Bun), so you can release them one by one before touching the runtime.</p>
+
+          <h3>Import assertions become import attributes</h3>
+          <figure class="cs-code"><figcaption>JavaScript</figcaption><pre><code>// Node 20 only
+import config from &quot;./config.json&quot; assert { type: &quot;json&quot; };
+
+// Node 20, 22, 24
+import config from &quot;./config.json&quot; with { type: &quot;json&quot; };</code></pre></figure>
+
+          <h3>dirent.path becomes dirent.parentPath</h3>
+          <figure class="cs-code"><figcaption>JavaScript</figcaption><pre><code>const entries = await readdir(dir, { withFileTypes: true, recursive: true });
+
+for (const entry of entries) {
+  const full = path.join(entry.parentPath, entry.name);   // was: entry.path
+}</code></pre></figure>
+
+          <h3>Small replacements</h3>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Old</th><th>New</th></tr></thead>
+              <tbody>
+                <tr><td><code>util.isArray(x)</code>, <code>util.isString(x)</code></td><td><code>Array.isArray(x)</code>, <code>typeof x === "string"</code></td></tr>
+                <tr><td><code>util._extend(a, b)</code></td><td><code>Object.assign(a, b)</code> or <code>{ ...a, ...b }</code></td></tr>
+                <tr><td><code>process.assert(ok, msg)</code></td><td><code>import assert from "node:assert"</code>, then <code>assert(ok, msg)</code></td></tr>
+                <tr><td><code>fs.truncate(fd, len)</code></td><td><code>fs.ftruncate(fd, len)</code></td></tr>
+                <tr><td><code>fs.R_OK</code>, <code>fs.W_OK</code></td><td><code>fs.constants.R_OK</code>, <code>fs.constants.W_OK</code></td></tr>
+                <tr><td><code>url.parse(str)</code></td><td><code>new URL(str, base)</code></td></tr>
+                <tr><td><code>new Buffer(n)</code>, <code>SlowBuffer(n)</code></td><td><code>Buffer.alloc(n)</code>, <code>Buffer.allocUnsafeSlow(n)</code></td></tr>
+                <tr><td><code>tls.createSecurePair()</code></td><td><code>new tls.TLSSocket(socket, options)</code></td></tr>
+                <tr><td><code>--experimental-permission</code></td><td><code>--permission</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>crypto.createCipher: careful with stored data</h3>
+          <p><code>createCipher()</code> derived the key from a password in a weak way and used no random IV. The replacement is <code>createCipheriv()</code> with a real key derivation:</p>
+          <figure class="cs-code"><figcaption>JavaScript · crypto.js</figcaption><pre><code>import { createCipheriv, createDecipheriv, randomBytes, scryptSync } from &quot;node:crypto&quot;;
+
+export function encrypt(text, secret) {
+  const salt = randomBytes(16);
+  const iv = randomBytes(12);
+  const key = scryptSync(secret, salt, 32);
+  const cipher = createCipheriv(&quot;aes-256-gcm&quot;, key, iv);
+  const data = Buffer.concat([cipher.update(text, &quot;utf8&quot;), cipher.final()]);
+  // store salt, IV and auth tag with the data
+  return Buffer.concat([salt, iv, cipher.getAuthTag(), data]).toString(&quot;base64&quot;);
+}
+
+export function decrypt(payload, secret) {
+  const buf = Buffer.from(payload, &quot;base64&quot;);
+  const key = scryptSync(secret, buf.subarray(0, 16), 32);
+  const decipher = createDecipheriv(&quot;aes-256-gcm&quot;, key, buf.subarray(16, 28));
+  decipher.setAuthTag(buf.subarray(28, 44));
+  return Buffer.concat([decipher.update(buf.subarray(44)), decipher.final()]).toString(&quot;utf8&quot;);
+}</code></pre></figure>
+          <p><strong>The catch:</strong> the new code can't decrypt anything the old <code>createCipher()</code> encrypted. If you have stored data, such as tokens or encrypted fields in a database, decrypt and re-encrypt it <strong>while you're still on Node 20</strong>, where both functions exist. After the upgrade, the old function is gone.</p>
+
+          <h3>Official codemods</h3>
+          <p>The Node.js team publishes codemods for several of these changes. They're listed in the official <a href="https://nodejs.org/en/blog/migrations/v20-to-v22" target="_blank" rel="nofollow noopener">20 → 22</a> and <a href="https://nodejs.org/en/blog/migrations/v22-to-v24" target="_blank" rel="nofollow noopener">22 → 24</a> guides:</p>
+          <figure class="cs-code"><figcaption>Shell</figcaption><pre><code>npx codemod run @nodejs/import-assertions-to-attributes
+npx codemod run @nodejs/dirent-path-to-parent-path
+npx codemod run @nodejs/process-assert-to-node-assert
+npx codemod run @nodejs/fs-access-mode-constants
+npx codemod run @nodejs/fs-truncate-fd-deprecation
+npx codemod run @nodejs/tls-create-secure-pair-to-tls-socket</code></pre></figure>
+          <p>Run them on a clean branch and review the diff like any other change. There's also <code>crypto-createcipheriv-migration</code>, but it can't solve the stored-data problem above for you.</p>
+        </section>
+
+        <section>
+          <h2>Step 3: test on Node 22 with deprecations as errors</h2>
+          <p>Most APIs that Node 24 removes still exist in Node 22, with a deprecation warning. Run your test suite on Node 22 with warnings turned into errors, and they show up as failing tests while the code still works:</p>
+          <figure class="cs-code"><figcaption>Shell</figcaption><pre><code>nvm install 22
+NODE_OPTIONS=--throw-deprecation npm test</code></pre></figure>
+          <p>In my test, this caught <code>process.assert</code>, <code>fs.truncate(fd)</code>, <code>tls.createSecurePair</code> and <code>util.isString</code> on Node 22. It did <strong>not</strong> catch <code>dirent.path</code>, which gives no warning in Node 22 and fails silently in 24. That's why step 1 searches for it.</p>
+        </section>
+
+        <section>
+          <h2>Step 4: rebuild dependencies and switch</h2>
+          <h3>Native addons</h3>
+          <p>Each Node.js major version has its own binary interface for compiled addons: 115 for Node 20, 127 for Node 22 and 137 for Node 24. An addon built for one version won't load in another. I loaded a <code>better-sqlite3</code> build compiled for Node 22 in Node 24:</p>
+          <figure class="cs-code"><figcaption>Node 24 output</figcaption><pre><code>Error: The module &#x27;.../better_sqlite3.node&#x27;
+was compiled against a different Node.js version using
+NODE_MODULE_VERSION 127. This version of Node.js requires
+NODE_MODULE_VERSION 137. Please try re-compiling or re-installing</code></pre></figure>
+          <p>The fix is a clean install on the new version, not a copied <code>node_modules</code> folder. This matters most in Docker builds and CI caches:</p>
+          <figure class="cs-code"><figcaption>Shell</figcaption><pre><code>rm -rf node_modules
+npm ci</code></pre></figure>
+          <p>If an addon has no build for Node 24, upgrade the package. Old versions of <code>better-sqlite3</code>, <code>bcrypt</code> and <code>sharp</code> often don't support newer Node versions, and new versions often need a newer Node, which is one reason to do both together.</p>
+
+          <h3>Change the version everywhere</h3>
+          <p>The upgrade often fails because one place still pins Node 20. Check all of them:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Where</th><th>Change</th></tr></thead>
+              <tbody>
+                <tr><td><code>.nvmrc</code> / <code>.node-version</code></td><td><code>24</code></td></tr>
+                <tr><td><code>package.json</code></td><td><code>"engines": { "node": "&gt;=24" }</code></td></tr>
+                <tr><td>TypeScript types</td><td><code>npm install -D @types/node@24</code></td></tr>
+                <tr><td>Dockerfile</td><td><code>FROM node:24-slim</code> (or the Alpine image you use)</td></tr>
+                <tr><td>GitHub Actions</td><td><code>actions/setup-node</code> with <code>node-version-file: .nvmrc</code></td></tr>
+                <tr><td>AWS Lambda</td><td>Runtime <code>nodejs24.x</code>. Callback-style handlers are no longer supported, so make handlers <code>async</code></td></tr>
+                <tr><td>Other hosting (Vercel, Render, Heroku…)</td><td>The Node version setting or <code>engines</code> field they read</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Node 24 also comes with npm 11. If your CI runs <code>npm ci</code>, commit the lockfile that npm 11 produces so local and CI installs match.</p>
+        </section>
+
+        <section>
+          <h2>What you get for free on Node 24</h2>
+          <p>The upgrade also lets you delete some code and dependencies:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Feature</th><th>Node 20</th><th>Node 24</th><th>Replaces</th></tr></thead>
+              <tbody>
+                <tr><td>Run <code>.ts</code> files directly</td><td>No</td><td>Yes</td><td><code>ts-node</code>, <code>tsx</code> for scripts</td></tr>
+                <tr><td><code>fs.glob()</code>, <code>fs.globSync()</code></td><td>No</td><td>Yes</td><td><code>glob</code>, <code>fast-glob</code></td></tr>
+                <tr><td>Global <code>WebSocket</code> client</td><td>No</td><td>Yes</td><td><code>ws</code> on the client side</td></tr>
+                <tr><td>Global <code>URLPattern</code></td><td>No</td><td>Yes</td><td><code>path-to-regexp</code> for simple routing</td></tr>
+                <tr><td><code>node --run &lt;script&gt;</code></td><td>No</td><td>Yes</td><td>Faster than <code>npm run</code></td></tr>
+                <tr><td><code>node:sqlite</code></td><td>No</td><td>Yes, experimental</td><td>Native SQLite addons, eventually</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Running TypeScript only removes the types. It doesn't check them, so keep <code>tsc --noEmit</code> in CI. Each removed package is one less thing to audit and update. More on that in <a href="/guides/reduce-npm-dependencies/">reducing npm dependencies</a>.</p>
+        </section>
+
+        <section>
+          <h2>The alternative route: switch to Bun</h2>
+          <p>If you have to touch the runtime anyway, it's fair to ask whether to move to Bun instead. Bun runs most Node.js code, installs packages much faster and has a test runner and bundler built in. I compare the two in detail in <a href="/guides/bun-vs-nodejs-production/">Bun vs Node.js in production</a>. Here's what matters for a Node 20 app.</p>
+          <h3>What my test showed</h3>
+          <ul class="cs-list">
+            <li><strong>Bun ran most of the old code that Node 24 rejects.</strong> Import assertions, <code>util.isString</code>, <code>process.assert</code>, <code>dirent.path</code> and the 1024-bit certificate all worked on Bun 1.4.</li>
+            <li><strong>Two old APIs are missing in Bun too:</strong> <code>crypto.createCipher</code> and <code>tls.createSecurePair</code>. Fix those whichever route you take.</li>
+            <li><strong>Native addons are the real risk.</strong> Bun refused <code>better-sqlite3</code> outright, with a message pointing to its own <code>bun:sqlite</code>.</li>
+            <li><strong>Bun reports itself as Node.js:</strong> <code>process.version</code> returns <code>v26.3.0</code>, so <code>engines</code> checks and libraries that look at the version treat it as Node 26.</li>
+          </ul>
+          <p>Being lenient isn't the same as being safe. Bun accepting a 1024-bit key doesn't make that key secure, so fix the same things as for Node 24.</p>
+
+          <h3>How to try it</h3>
+          <figure class="cs-code"><figcaption>Shell</figcaption><pre><code>curl -fsSL https://bun.com/install | bash
+
+bun install      # reads package-lock.json and writes bun.lock
+bun run start    # your existing package.json scripts
+bun test         # or keep your current runner: bun run test</code></pre></figure>
+          <p><code>bun install</code> converts an existing <code>package-lock.json</code>, <code>yarn.lock</code> or <code>pnpm-lock.yaml</code> to <code>bun.lock</code> and keeps the versions you had resolved. The old lockfile stays untouched, so going back is easy.</p>
+          <p>If you used <code>better-sqlite3</code>, the built-in replacement has a very similar API:</p>
+          <figure class="cs-code"><figcaption>JavaScript · db.js</figcaption><pre><code>import { Database } from &quot;bun:sqlite&quot;;   // was: import Database from &quot;better-sqlite3&quot;
+
+const db = new Database(&quot;app.db&quot;);
+db.run(&quot;CREATE TABLE IF NOT EXISTS users (id INTEGER PRIMARY KEY, email TEXT)&quot;);
+db.prepare(&quot;INSERT INTO users (email) VALUES (?)&quot;).run(&quot;a@example.com&quot;);</code></pre></figure>
+          <h3>When Bun is the better route</h3>
+          <ul class="cs-list">
+            <li><strong>Good fit:</strong> a small or new service with mainstream dependencies, where install, test and start-up speed matter, and you run it in a container or on a VPS.</li>
+            <li><strong>Poor fit:</strong> a large, business-critical app with several native addons or an APM agent that only supports Node.js. Upgrade Node first. You can still try Bun for tooling later.</li>
+            <li><strong>Not on AWS Lambda:</strong> Bun runs there only as a custom runtime, and <a href="/guides/bun-aws-lambda-cold-start/">cold-starts about 3.5× slower than managed Node.js</a> in published tests.</li>
+            <li><strong>Check memory over time,</strong> not only speed. Here's <a href="/guides/bun-memory-usage-profiling/">how I profile Bun memory</a>.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Which route should you take?</h2>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Your situation</th><th>Route</th></tr></thead>
+              <tbody>
+                <tr><td>Large or business-critical app, native addons, APM agent</td><td>Node 24, or 26 if your dependencies support it</td></tr>
+                <tr><td>AWS Lambda functions</td><td>Managed <code>nodejs24.x</code> or <code>nodejs26.x</code></td></tr>
+                <tr><td>Small service, mainstream dependencies, runs in a container</td><td>Bun is worth a test</td></tr>
+                <tr><td>Not sure</td><td>Node 24 now, then try Bun for tooling (<code>bun install</code>, <code>bun test</code>)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Whichever you choose, do steps 1 and 2 first. They make the switch itself small, and they make it easier to change your mind later.</p>
+        </section>
+
+        <section>
+          <h2>How I tested</h2>
+          <p>I wrote 25 small scripts. Each one uses one API that changed between Node 20 and 24, or one feature that was added. I ran them on Node 20.19.4, 22.14.0 and 24.16.0 and on Bun 1.4.4, on an M1 MacBook Air with macOS, and recorded whether each one worked, printed a deprecation warning or failed. The 1024-bit test starts a real TLS server and client with a self-signed certificate. The native addon test loaded an existing <code>better-sqlite3</code> build compiled for Node 22. I ran the fixed code from step 2 on all four runtimes, with <code>--throw-deprecation</code> on, and it passed everywhere.</p>
+          <p>Limits: I didn't run the official codemods, and I didn't test Node 26. Node 22.14 is not the latest Node 22, and newer 22.x releases can run TypeScript files too.</p>
+        </section>
+
+        <section class="cs-faq">
+          <h2>FAQ</h2>
+          <details>
+            <summary>When did Node.js 20 reach end of life?</summary>
+            <p>On 30 April 2026. Node.js 20 no longer gets security fixes or bug fixes. Node 22 is supported until 30 April 2027, Node 24 until 30 April 2028 and Node 26 until 30 April 2029.</p>
+          </details>
+          <details>
+            <summary>Can I upgrade from Node 20 straight to Node 24?</summary>
+            <p>Yes, there is no need to deploy Node 22 in between. Do use Node 22 as a test step: run your tests on it with --throw-deprecation, which turns most APIs that Node 24 removes into errors while they still exist.</p>
+          </details>
+          <details>
+            <summary>Should I upgrade to Node 24 or Node 26?</summary>
+            <p>Node 26 has been the active LTS since October 2026 and is supported a year longer, until April 2029. Node 24 is in maintenance until April 2028 and has had more time for libraries to catch up. Pick 26 if all your dependencies and platforms support it, otherwise 24.</p>
+          </details>
+          <details>
+            <summary>What breaks when upgrading from Node 20 to Node 24?</summary>
+            <p>In my tests: import assertions (assert { type: "json" }), crypto.createCipher, util.isString and the other util.is* helpers, process.assert, fs.truncate with a file descriptor, tls.createSecurePair, TLS certificates with 1024-bit RSA keys, and native addons that weren't rebuilt. dirent.path doesn't throw, it silently becomes undefined.</p>
+          </details>
+          <details>
+            <summary>Is it still safe to run Node.js 20?</summary>
+            <p>Your app keeps running, but new vulnerabilities in Node 20 won't be fixed. Hosting platforms are retiring it too: on AWS Lambda, nodejs20.x has been deprecated since 30 April 2026.</p>
+          </details>
+          <details>
+            <summary>Should I switch to Bun instead of upgrading Node.js?</summary>
+            <p>Only if you have a reason beyond the upgrade, such as faster installs, tests and start-up for a small service with mainstream dependencies. Bun runs most Node code, but not everything: in my test it refused better-sqlite3 and has no crypto.createCipher. On AWS Lambda, stay on the managed Node.js runtime.</p>
+          </details>
+        </section>
+
+        <aside class="cs-cta">
+          <div>
+            <p class="eyebrow">Work with me</p>
+            <h2>Still running Node 20?</h2>
+            <p>I audit Node.js apps, plan the upgrade around your releases and move them to Node 24, 26 or Bun step by step, so the app keeps shipping. Freelance &amp; contract, remote (EU, CET).</p>
+          </div>
+          <div class="cs-cta-actions">
+            <a href="/#contact" class="btn btn-primary">Get in touch</a>
+            <a href="/#services" class="btn btn-ghost">See services</a>
+          </div>
+        </aside>
+
+        <section class="cs-related">
+          <h2>Related</h2>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/bun-vs-nodejs-production/"><span class="rel-kicker">Runtimes</span><strong>Bun vs Node.js in production: when I choose each</strong></a><a class="card rel-card" href="/guides/bun-aws-lambda-cold-start/"><span class="rel-kicker">Serverless &amp; AWS</span><strong>Bun on AWS Lambda: cold starts vs Node.js 24</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/vue-2-to-vue-3-migration/"><span class="rel-kicker">Vue &amp; Nuxt</span><strong>Vue 2 is end of life: how to upgrade to Vue 3</strong></a></div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="footer-year">2026</span> Asset.plus · Alexandru Cobuz</span>
+      <a href="/guides/" class="footer-link">All guides →</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>
