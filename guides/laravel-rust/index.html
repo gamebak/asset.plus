@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laravel Rust: What It Means for PHP Developers</title>
+  <meta name="description" content="Laravel Rust is a new Rust web framework from the Laravel team. What it is, what the 18x benchmark really measured, how much of the web still runs PHP, and why Laravel developers already use Rust through Vite.">
+  <meta name="author" content="Alexandru Cobuz">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://asset.plus/guides/laravel-rust/">
+  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Asset.plus">
+  <meta property="og:url" content="https://asset.plus/guides/laravel-rust/">
+  <meta property="og:title" content="Laravel Rust is here: what it means if you write PHP">
+  <meta property="og:description" content="Laravel Rust is a new Rust web framework from the Laravel team. What it is, what the 18x benchmark really measured, how much of the web still runs PHP, and why Laravel developers already use Rust through Vite.">
+  <meta property="og:image" content="https://asset.plus/assets/cards/laravel-rust-16x9.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Cover image for “Laravel Rust is here: what it means if you write PHP”">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@CobuzAlexandru">
+  <meta name="twitter:title" content="Laravel Rust is here: what it means if you write PHP">
+  <meta name="twitter:description" content="Laravel Rust is a new Rust web framework from the Laravel team. What it is, what the 18x benchmark really measured, how much of the web still runs PHP, and why Laravel developers already use Rust through Vite.">
+  <meta name="twitter:image" content="https://asset.plus/assets/cards/laravel-rust-16x9.jpg">
+  <meta name="twitter:image:alt" content="Cover image for “Laravel Rust is here: what it means if you write PHP”">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://asset.plus/guides/laravel-rust/#article",
+      "headline": "Laravel Rust is here: what it means if you write PHP",
+      "description": "Laravel Rust is a new Rust web framework from the Laravel team. What it is, what the 18x benchmark really measured, how much of the web still runs PHP, and why Laravel developers already use Rust through Vite.",
+      "image": [
+        "https://asset.plus/assets/cards/laravel-rust-16x9.jpg",
+        "https://asset.plus/assets/cards/laravel-rust-4x3.jpg",
+        "https://asset.plus/assets/cards/laravel-rust-1x1.jpg"
+      ],
+      "datePublished": "2026-12-04T09:00:00+02:00",
+      "dateModified": "2026-12-04T09:00:00+02:00",
+      "author": {
+        "@id": "https://asset.plus/#person"
+      },
+      "publisher": {
+        "@id": "https://asset.plus/#person"
+      },
+      "mainEntityOfPage": "https://asset.plus/guides/laravel-rust/",
+      "about": [
+        "Laravel Rust",
+        "Laravel",
+        "Rust",
+        "PHP",
+        "PHP market share",
+        "Vite",
+        "Rolldown",
+        "webpack",
+        "Laravel Mix"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://asset.plus/#person",
+      "name": "Alexandru Cobuz",
+      "url": "https://asset.plus/",
+      "jobTitle": "Senior Full-Stack Engineer",
+      "sameAs": [
+        "https://www.linkedin.com/in/alexandru-cobuz/",
+        "https://x.com/CobuzAlexandru",
+        "https://github.com/gamebak"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://asset.plus/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://asset.plus/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Laravel Rust",
+          "item": "https://asset.plus/guides/laravel-rust/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is Laravel Rust?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A full-stack web framework for Rust made by the Laravel team, released as a beta on 1 December 2026. It is built on Axum and Tokio and brings Laravel's conventions to Rust: routing, models, migrations, validation, queues, auth, Inertia and a laravel CLI. It is open source under the MIT license."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Laravel Rust replace Laravel PHP?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Laravel PHP is unchanged and still supported. Laravel Rust is a separate framework, and you write your app in Rust, not PHP. Your existing PHP code does not run on it."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Laravel Rust really 18x faster than Laravel PHP?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In Laravel's own benchmark it handled 1,774 requests per second against 97 for Laravel PHP, on the same Laravel Cloud instance size. The app was a small read-only JSON API with 200 rows in the database, and the post doesn't say how PHP was served. Real apps won't see 18x, but even a 5x gain would be a big improvement in server costs and headroom."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much of the web uses PHP?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "According to W3Techs on 4 December 2026, PHP is used by 67.7% of websites whose server-side language is known. The next one, JavaScript, is at 9.2%. Most of that PHP share is WordPress and other CMSs."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many websites use Laravel?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "There is no reliable single number, because trackers detect it differently. WhatCMS finds Laravel on about 3% of the top million sites; other trackers report under 1% of all sites. A fair rough estimate is 1 to 3% of websites."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Vite written in Rust?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Since Vite 8 (March 2026), its bundler is Rolldown, which is written in Rust. Vite itself is still written in TypeScript and its plugins in JavaScript. Before Vite 8 it used esbuild, written in Go, and Rollup, written in JavaScript."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="Asset.plus — home">
+        <img class="logo-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="logo-text">
+          <span class="logo-name">Asset<span class="logo-dot">.</span>plus</span>
+          <span class="logo-sub">Web &amp; Software Development</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#services">Services</a>
+        <a href="/#experience">Experience</a>
+        <a href="/guides/">Guides</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+        </button>
+        <a href="/#contact" class="btn btn-primary btn-sm header-cta">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="cs">
+      <header class="cs-hero">
+        <div class="container cs-narrow">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Laravel Rust</span>
+          </nav>
+          <p class="eyebrow">Guide · PHP &amp; Laravel</p>
+          <h1>Laravel Rust is here: what it means if you write PHP</h1>
+          <p class="cs-lead"><strong>On 1 December 2026 the Laravel team released Laravel Rust</strong>, a Rust web framework with Laravel's conventions, and a benchmark that says it handles 18x the traffic of Laravel PHP. Here is what it actually is, what that number measured, where PHP stands on the web today, and why most Laravel developers have <strong>already been running Rust for months</strong> without writing a line of it.</p>
+          <p class="cs-byline">By <a href="/">Alexandru Cobuz</a> · Senior full-stack engineer · 9 min read</p>
+        </div>
+      </header>
+
+      <div class="container cs-narrow cs-body">
+
+        <section>
+          <h2>The short answer</h2>
+          <ul class="cs-list">
+            <li><strong>Laravel Rust is a new framework, not a faster PHP.</strong> You write your app in Rust. Laravel PHP stays as it is.</li>
+            <li><strong>It's a beta.</strong> Laravel plans to call it stable after six to eight weeks of feedback, so early 2027 at the earliest.</li>
+            <li><strong>The 18x is real but narrow:</strong> peak throughput of a tiny read-only API. Real apps won't see that, but even a 5x gain would be a big improvement.</li>
+            <li><strong>PHP still runs about two thirds of the web</strong> (67.7% of sites with a known server-side language). Laravel is a small slice of that, roughly 1 to 3% of sites.</li>
+            <li><strong>Rust already won the build step.</strong> Since Vite 8, every Laravel app on Vite bundles with Rolldown, which is written in Rust. When I moved a large Laravel app off webpack, builds went from minutes to a few seconds.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What Laravel Rust is</h2>
+          <p>Laravel Rust is a full-stack web framework for Rust, built on <a href="https://github.com/tokio-rs/axum" target="_blank" rel="nofollow noopener">Axum</a> and Tokio, from the same team that makes Laravel. Taylor Otwell calls it <a href="https://laravel.com/blog/introducing-laravel-for-rust" target="_blank" rel="nofollow noopener">“Laravel reimagined in idiomatic Rust”</a> and says it is not a line-by-line port. It's free and open source under the MIT license, like Laravel PHP. Your app compiles into one binary, which you deploy on your own servers or on Laravel Cloud.</p>
+          <p>If you know Laravel, most of the names will feel familiar:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>In Laravel PHP</th><th>In Laravel Rust</th></tr></thead>
+              <tbody>
+                <tr><td>Eloquent models</td><td><code>#[model]</code> structs; wrong column names or types fail at compile time</td></tr>
+                <tr><td>Form requests</td><td><code>#[laravel::input]</code> structs with <code>#[validate(...)]</code></td></tr>
+                <tr><td>Migrations</td><td>Rust files in <code>database/migrations/</code>, compiled into the binary</td></tr>
+                <tr><td>Blade</td><td>Templates in Jinja syntax, with layouts and components</td></tr>
+                <tr><td>Artisan</td><td>The <code>laravel</code> CLI: <code>laravel migrate</code>, <code>laravel route:list</code></td></tr>
+                <tr><td>Queues and jobs</td><td><code>#[job]</code> structs on database, Redis or SQS, plus durable workflows</td></tr>
+                <tr><td>Reverb, Inertia</td><td>A Reverb-compatible WebSocket server in Rust; Inertia with React, Vue or Svelte</td></tr>
+                <tr><td>Deploy PHP files to PHP-FPM</td><td>Deploy one compiled binary</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>A route and its handler look like this (adapted from the examples on <a href="https://laravel.com/rust" target="_blank" rel="nofollow noopener">laravel.com/rust</a>):</p>
+          <figure class="cs-code"><figcaption>Rust · src/routes/web.rs and a handler</figcaption><pre><code>route.get(&quot;/posts&quot;, posts::index);
+
+pub async fn index() -&gt; laravel::Result&lt;Page&gt; {
+    let posts = Post::query()
+        .filter(Post::votes.gt(100))
+        .order_by(Post::published_at.desc())
+        .get()
+        .await?;
+    // ...render the page with `posts`
+}</code></pre></figure>
+          <p>And validation, which in Laravel PHP would be a form request:</p>
+          <figure class="cs-code"><figcaption>Rust · input struct</figcaption><pre><code>#[laravel::input(fills = Post)]
+#[validate(authenticated)]
+pub struct StorePost {
+    #[validate(required, max_length(255))]
+    title: String,
+}</code></pre></figure>
+          <p>It reads like Laravel, but it is Rust: the borrow checker, <code>async</code>/<code>await</code>, <code>Result</code> types and compile times all come with it. Spatie has already <a href="https://spatie.be/blog/weve-brought-our-packages-to-rust" target="_blank" rel="nofollow noopener">ported some of its packages</a>, but the package ecosystem is weeks old, not fifteen years.</p>
+        </section>
+
+        <section>
+          <h2>How much of the web runs PHP</h2>
+          <p>Before asking whether Laravel developers should move to Rust, it helps to see how big the PHP world is. According to <a href="https://w3techs.com/technologies/overview/programming_language" target="_blank" rel="nofollow noopener">W3Techs</a>, on 4 December 2026 <strong>PHP is used by 67.7% of all websites whose server-side language they can detect</strong>. Nothing else comes close:</p>
+          <figure class="cs-diagram"><svg viewBox="0 0 320 236" role="img" aria-labelledby="lang-t lang-d" style="min-width:0;max-width:440px;margin:0 auto"><title id="lang-t">Server-side languages on websites</title><desc id="lang-d">Share of websites with a known server-side language, W3Techs, 4 December 2026: PHP 67.7%, JavaScript 9.2%, Ruby 7.4%, Java 5.5%, Scala 5.1%, ASP.NET 4.1%.</desc><text x="0" y="22" font-size="15" font-weight="600" style="fill:var(--text)">PHP</text><rect x="86" y="10" width="176" height="16" rx="3" style="fill:var(--accent)"/><text x="268" y="23" font-size="13" style="fill:var(--text)">67.7%</text><text x="0" y="62" font-size="15" font-weight="600" style="fill:var(--text)">JavaScript</text><rect x="86" y="50" width="24" height="16" rx="3" style="fill:var(--muted)"/><text x="116" y="63" font-size="13" style="fill:var(--text)">9.2%</text><text x="0" y="102" font-size="15" font-weight="600" style="fill:var(--text)">Ruby</text><rect x="86" y="90" width="19" height="16" rx="3" style="fill:var(--muted)"/><text x="111" y="103" font-size="13" style="fill:var(--text)">7.4%</text><text x="0" y="142" font-size="15" font-weight="600" style="fill:var(--text)">Java</text><rect x="86" y="130" width="14" height="16" rx="3" style="fill:var(--muted)"/><text x="106" y="143" font-size="13" style="fill:var(--text)">5.5%</text><text x="0" y="182" font-size="15" font-weight="600" style="fill:var(--text)">Scala</text><rect x="86" y="170" width="13" height="16" rx="3" style="fill:var(--muted)"/><text x="105" y="183" font-size="13" style="fill:var(--text)">5.1%</text><text x="0" y="222" font-size="15" font-weight="600" style="fill:var(--text)">ASP.NET</text><rect x="86" y="210" width="11" height="16" rx="3" style="fill:var(--muted)"/><text x="103" y="223" font-size="13" style="fill:var(--text)">4.1%</text></svg><figcaption>Share of websites with a known server-side language. A site can use more than one. Source: W3Techs, 4 December 2026.</figcaption></figure>
+          <p>Two caveats. First, the share is slowly shrinking: W3Techs had PHP at around 77% in mid-2023. Second, most of it is WordPress and other CMSs, not custom apps. On the same page, 70.4% of PHP sites run PHP 8, and almost 7% are still on PHP 5.</p>
+          <h3>And Laravel?</h3>
+          <p>Laravel is harder to count, because a Laravel app often looks like any other website from the outside. W3Techs doesn't publish a figure for it. <a href="https://whatcms.org/c/Laravel" target="_blank" rel="nofollow noopener">WhatCMS</a> detects it on about 3% of the top million sites; other trackers report under 1% of all sites. My rough estimate: <strong>Laravel runs somewhere between 1 and 3% of websites</strong>, which is small next to WordPress but a lot of custom business apps. Those apps are the ones Laravel Rust is aimed at.</p>
+        </section>
+
+        <section>
+          <h2>The 18x benchmark, read carefully</h2>
+          <p>Laravel published the <a href="https://laravel.com/blog/laravel-rust-benchmark" target="_blank" rel="nofollow noopener">benchmark</a> with the launch. The same small app was built in seven frameworks and deployed on the same Laravel Cloud instance size (Pro, 4 GiB). Traffic ramped from 1 to 2,000 requests per second over 20 minutes, and each framework's best 10-second window without errors counts:</p>
+          <figure class="cs-diagram"><svg viewBox="0 0 320 196" role="img" aria-labelledby="rps-t rps-d" style="min-width:0;max-width:440px;margin:0 auto"><title id="rps-t">Peak requests per second</title><desc id="rps-d">Best 10-second window without errors: Laravel Rust 1,774, Laravel Go 1,294, Rails 253, Django 183, Laravel PHP 97.</desc><text x="0" y="22" font-size="15" font-weight="600" style="fill:var(--text)">Laravel Rust</text><rect x="104" y="10" width="160" height="16" rx="3" style="fill:var(--accent)"/><text x="270" y="23" font-size="13" style="fill:var(--text)">1,774</text><text x="0" y="62" font-size="15" font-weight="600" style="fill:var(--text)">Laravel Go</text><rect x="104" y="50" width="117" height="16" rx="3" style="fill:var(--muted)"/><text x="227" y="63" font-size="13" style="fill:var(--text)">1,294</text><text x="0" y="102" font-size="15" font-weight="600" style="fill:var(--text)">Rails</text><rect x="104" y="90" width="23" height="16" rx="3" style="fill:var(--muted)"/><text x="133" y="103" font-size="13" style="fill:var(--text)">253</text><text x="0" y="142" font-size="15" font-weight="600" style="fill:var(--text)">Django</text><rect x="104" y="130" width="17" height="16" rx="3" style="fill:var(--muted)"/><text x="127" y="143" font-size="13" style="fill:var(--text)">183</text><text x="0" y="182" font-size="15" font-weight="600" style="fill:var(--text)">Laravel PHP</text><rect x="104" y="170" width="9" height="16" rx="3" style="fill:var(--muted)"/><text x="119" y="183" font-size="13" style="fill:var(--text)">97</text></svg><figcaption>Peak requests per second, same instance size. Laravel's own numbers, published 1 December 2026.</figcaption></figure>
+          <p>That's the headline. The rest of the post is more useful:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th></th><th>Laravel Rust</th><th>Laravel PHP</th></tr></thead>
+              <tbody>
+                <tr><td>Peak requests per second</td><td>1,774</td><td>97</td></tr>
+                <tr><td>Median latency at 50 req/s</td><td>62 ms</td><td>78 ms</td></tr>
+                <tr><td>CPU at 50 req/s (max)</td><td>4.2%</td><td>52.4%</td></tr>
+                <tr><td>Memory at 50 req/s (max)</td><td>16 MB</td><td>134 MB</td></tr>
+                <tr><td>Wake from sleep (median)</td><td>154 ms</td><td>712 ms</td></tr>
+                <tr><td>Cold build on Laravel Cloud (median)</td><td>3 min 1 s</td><td>27 s</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>What I take from it:</p>
+          <ul class="cs-list">
+            <li><strong>At normal traffic, users wouldn't notice.</strong> At 50 requests per second, the median response was 62 ms against 78 ms. The real gap is resources: Laravel PHP used about 12 times the CPU for the same work. That matters when you pay for servers, or when a traffic spike hits.</li>
+            <li><strong>The test app was tiny.</strong> Two read-only JSON endpoints and 200 rows in MySQL. Real apps spend much of their time waiting on the database and other services, and Rust doesn't make those faster. The author says the same.</li>
+            <li><strong>The PHP setup isn't stated.</strong> The post doesn't say whether Laravel PHP ran on PHP-FPM or on Octane, which keeps the app in memory between requests and changes the numbers a lot.</li>
+            <li><strong>Rust moves the waiting to the build.</strong> A cold build took about 3 minutes against 27 seconds for PHP. Locally it was better (19.4 s cold, 1.1 s incremental on an M4 Pro), but you'll feel compile times in CI.</li>
+          </ul>
+          <p><strong>So don't expect 18x in a real app.</strong> A real Laravel app does more per request: bigger queries, more middleware, calls to other services, and much of that time is spent waiting, which Rust can't speed up. But the gap doesn't have to stay at 18x to matter. Even a 5x gain means the same traffic on a fifth of the servers, or five times the headroom before a spike takes the app down. That is a big improvement for any team paying for servers.</p>
+          <p>That last point is the one I found most interesting, because on the frontend side of a Laravel app, Rust has been doing the opposite: making builds shorter.</p>
+        </section>
+
+        <section>
+          <h2>Rust already won the build step</h2>
+          <p>Most Laravel apps already run Rust code on every build, through Vite. The path there took two steps:</p>
+          <figure class="cs-diagram"><svg viewBox="0 0 320 190" role="img" aria-labelledby="tool-t tool-d" style="min-width:0;max-width:440px;margin:0 auto"><title id="tool-t">How a Laravel app's frontend build changed</title><desc id="tool-d">Laravel Mix on webpack, written in JavaScript; then Vite 6 with esbuild in Go and Rollup in JavaScript, from May 2025 in my project; then Vite 8 with Rolldown in Rust, released March 2026.</desc><g class="d-box"><rect x="10" y="4" width="300" height="46" rx="10"/><text x="26" y="33">Laravel Mix · webpack</text><text class="d-sub" x="294" y="33" text-anchor="end">JavaScript</text></g><g class="d-arrow"><path d="M160 52V70"/><path d="M155 64l5 6 5-6"/></g><g class="d-box"><rect x="10" y="72" width="300" height="46" rx="10"/><text x="26" y="101">Vite 6 · esbuild + Rollup</text><text class="d-sub" x="294" y="101" text-anchor="end">Go + JS</text></g><g class="d-arrow"><path d="M160 120V138"/><path d="M155 132l5 6 5-6"/></g><g class="d-box d-accent"><rect x="10" y="140" width="300" height="46" rx="10"/><text x="26" y="169">Vite 8 · Rolldown</text><text class="d-sub" x="294" y="169" text-anchor="end">Rust</text></g></svg><figcaption>The frontend toolchain of a typical Laravel app since 2024. The bundler moved from JavaScript to native code.</figcaption></figure>
+          <h3>What it was like for me</h3>
+          <p>I work on a large Laravel app: about 2,300 frontend files, including 353 Vue components. Until May 2025 it built with Laravel Mix on webpack 5. A build took <strong>minutes</strong>. Every change to the frontend meant waiting, and the wait was long enough to switch to something else and lose the thread.</p>
+          <p>In May 2025 I moved it to Vite. The change was mostly config: <code>webpack.mix.js</code> became <code>vite.config.js</code>, the Blade layouts swapped <code>mix()</code> for the <code>@vite</code> directive, the CSS files became imports in the main JavaScript entry, and the <code>__webpack_public_path__</code> workaround could go. The lockfile went from 1,787 packages to 1,328, though I also <a href="/guides/reduce-npm-dependencies/">removed some unused packages</a> in the same change. After the move, the build itself took <strong>a few seconds</strong>. Counting the whole pipeline, with install and deploy, it went from about 3 minutes to under 20 seconds, as I wrote in my <a href="/guides/vue-2-to-vue-3-migration/">Vue 2 to Vue 3 guide</a>.</p>
+          <p>That doesn't sound dramatic written down. In practice it changed how I work: I stopped batching frontend changes to avoid waiting for builds, and just tried things.</p>
+          <h3>Was that Rust? Not yet</h3>
+          <p>To be fair to the timeline: in May 2025 the project went to Vite 6, which used <strong>esbuild</strong> (written in Go) for development and <strong>Rollup</strong> (JavaScript) for production builds. Most of that first speed-up came from Vite's design: in development it serves your files to the browser as native ES modules instead of bundling everything up front, and it only transforms what the page asks for.</p>
+          <p>Rust arrived with <a href="https://vite.dev/blog/announcing-vite8" target="_blank" rel="nofollow noopener">Vite 8</a> on 12 March 2026, which replaced both esbuild and Rollup with one bundler, <strong>Rolldown</strong>, written in Rust. The Vite team quotes builds 10 to 30 times faster. The same app now runs on Vite 8.2. And if you use Tailwind CSS 4, its engine and the CSS minifier it uses, Lightning CSS, are Rust too.</p>
+          <p>So the Laravel world adopted Rust the easy way: hidden behind <code>npm run build</code>, with plugins still written in JavaScript. Nobody had to learn the borrow checker. Laravel Rust asks for much more: your whole backend, in Rust.</p>
+        </section>
+
+        <section>
+          <h2>Should you switch?</h2>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Your situation</th><th>My advice</th></tr></thead>
+              <tbody>
+                <tr><td>Existing Laravel PHP app that works</td><td>Stay. Laravel PHP isn't going anywhere, and a rewrite is a rewrite.</td></tr>
+                <tr><td>Slow frontend builds on Laravel Mix</td><td>Move to Vite 8 first. It's the cheapest Rust you'll ever adopt.</td></tr>
+                <tr><td>One hot endpoint or a heavy queue worker</td><td>Try Octane or a better query first; then consider a small Rust service next to the PHP app.</td></tr>
+                <tr><td>New API with high traffic or tight server budget</td><td>Worth a prototype in Laravel Rust, if the team is ready to learn Rust.</td></tr>
+                <tr><td>Production app that needs to be stable next month</td><td>Wait for 1.0. Beta releases can still change APIs and config.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The cost of Laravel Rust is people, not servers. A PHP team learning Rust will be slower for months, and hiring Rust developers is harder than hiring PHP ones. What makes it interesting is that it lowers that cost: the structure, the CLI and the docs are the ones Laravel developers already know. I wrote about the same trade-off for serverless in <a href="/guides/aws-lambda-cost-optimization-rust-arm64/">AWS Lambda cost optimization with Rust and arm64</a>: move only the hot path, keep the rest.</p>
+          <h3>How to try it</h3>
+          <p>You need Rust 1.99 or later (install it with <a href="https://rustup.rs/" target="_blank" rel="nofollow noopener">rustup</a>), Node.js for the frontend, and Git. Then, from the <a href="https://laravel.com/rust/docs/installation" target="_blank" rel="nofollow noopener">installation docs</a>:</p>
+          <figure class="cs-code"><figcaption>Shell</figcaption><pre><code>curl -fsSL https://laravel.com/install.sh | sh
+laravel new example-app --rust
+cd example-app
+laravel migrate
+laravel dev   # app on http://127.0.0.1:8000</code></pre></figure>
+          <p>New apps come with Inertia, React, TypeScript, Tailwind and Vite Plus. If you already have Laravel Herd or the old Composer installer, check which <code>laravel</code> binary is first on your <code>PATH</code>.</p>
+        </section>
+
+        <section>
+          <h2>Sources and limits</h2>
+          <p>The Laravel Rust details and benchmark numbers come from Laravel's launch posts of 1 December 2026; I haven't run the benchmark myself. The PHP figures come from W3Techs on 4 December 2026. The Laravel share is a rough range from trackers that disagree with each other. My build times are from my own work on one large Laravel app: I didn't keep exact timings from the webpack days, so I give them as I remember them, minutes against seconds.</p>
+        </section>
+
+        <section class="cs-faq">
+          <h2>FAQ</h2>
+          <details>
+            <summary>What is Laravel Rust?</summary>
+            <p>A full-stack web framework for Rust made by the Laravel team, released as a beta on 1 December 2026. It is built on Axum and Tokio and brings Laravel's conventions to Rust: routing, models, migrations, validation, queues, auth, Inertia and a laravel CLI. It is open source under the MIT license.</p>
+          </details>
+          <details>
+            <summary>Does Laravel Rust replace Laravel PHP?</summary>
+            <p>No. Laravel PHP is unchanged and still supported. Laravel Rust is a separate framework, and you write your app in Rust, not PHP. Your existing PHP code does not run on it.</p>
+          </details>
+          <details>
+            <summary>Is Laravel Rust really 18x faster than Laravel PHP?</summary>
+            <p>In Laravel's own benchmark it handled 1,774 requests per second against 97 for Laravel PHP, on the same Laravel Cloud instance size. The app was a small read-only JSON API with 200 rows in the database, and the post doesn't say how PHP was served. Real apps won't see 18x, but even a 5x gain would be a big improvement in server costs and headroom.</p>
+          </details>
+          <details>
+            <summary>How much of the web uses PHP?</summary>
+            <p>According to W3Techs on 4 December 2026, PHP is used by 67.7% of websites whose server-side language is known. The next one, JavaScript, is at 9.2%. Most of that PHP share is WordPress and other CMSs.</p>
+          </details>
+          <details>
+            <summary>How many websites use Laravel?</summary>
+            <p>There is no reliable single number, because trackers detect it differently. WhatCMS finds Laravel on about 3% of the top million sites; other trackers report under 1% of all sites. A fair rough estimate is 1 to 3% of websites.</p>
+          </details>
+          <details>
+            <summary>Is Vite written in Rust?</summary>
+            <p>Since Vite 8 (March 2026), its bundler is Rolldown, which is written in Rust. Vite itself is still written in TypeScript and its plugins in JavaScript. Before Vite 8 it used esbuild, written in Go, and Rollup, written in JavaScript.</p>
+          </details>
+        </section>
+
+        <aside class="cs-cta">
+          <div>
+            <p class="eyebrow">Work with me</p>
+            <h2>Laravel app slowing you down?</h2>
+            <p>I move Laravel apps off Laravel Mix to Vite, speed up slow endpoints, and help teams decide where Rust is worth it and where it isn't. Freelance &amp; contract, remote (EU, CET).</p>
+          </div>
+          <div class="cs-cta-actions">
+            <a href="/#contact" class="btn btn-primary">Get in touch</a>
+            <a href="/#services" class="btn btn-ghost">See services</a>
+          </div>
+        </aside>
+
+        <section class="cs-related">
+          <h2>Related</h2>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/aws-lambda-cost-optimization-rust-arm64/"><span class="rel-kicker">Serverless &amp; AWS</span><strong>AWS Lambda cost optimization: Node.js, Rust and arm64</strong></a><a class="card rel-card" href="/guides/vue-2-to-vue-3-migration/"><span class="rel-kicker">Vue &amp; Nuxt</span><strong>Vue 2 is end of life: how to upgrade to Vue 3</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/node-20-end-of-life-upgrade-node-24/"><span class="rel-kicker">Runtimes</span><strong>Node.js 20 is end of life: how to upgrade to Node 24 (or Bun)</strong></a></div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="footer-year">2026</span> Asset.plus · Alexandru Cobuz</span>
+      <a href="/guides/" class="footer-link">All guides →</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>

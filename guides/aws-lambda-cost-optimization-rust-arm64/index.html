@@ -250,7 +250,7 @@ async fn main() -&gt; Result&lt;(), Error&gt; {
           <figure class="cs-code"><figcaption>Shell · build and deploy for arm64</figcaption><pre><code># cargo-lambda cross-compiles for Lambda&#x27;s OS-only runtime (provided.al2023)
 cargo lambda build --release --arm64
 cargo lambda deploy my-function</code></pre></figure>
-          <p>Because Rust uses far less memory, you can often lower the memory setting at the same time. That's a second saving on top of the shorter duration.</p>
+          <p>Because Rust uses far less memory, you can often lower the memory setting at the same time. That's a second saving on top of the shorter duration. The same trade-off now reaches PHP too, with <a href="/guides/laravel-rust/">Laravel Rust</a>.</p>
         </section>
 
         <section>
@@ -293,7 +293,7 @@ cargo lambda deploy my-function</code></pre></figure>
 
         <section class="cs-related">
           <h2>Related</h2>
-          <div class="rel-grid"><a class="card rel-card" href="/guides/bun-aws-lambda-cold-start/"><span class="rel-kicker">Serverless & AWS</span><strong>Bun on AWS Lambda: cold starts vs Node.js 24</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/bun-vs-nodejs-production/"><span class="rel-kicker">Runtimes</span><strong>Bun vs Node.js in production: when I choose each</strong></a><a class="card rel-card" href="/work/private-ai-self-hosted-llm/"><span class="rel-kicker">Case study</span><strong>Private AI translation with self-hosted LLMs</strong></a></div>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/bun-aws-lambda-cold-start/"><span class="rel-kicker">Serverless & AWS</span><strong>Bun on AWS Lambda: cold starts vs Node.js 24</strong></a><a class="card rel-card" href="/guides/laravel-rust/"><span class="rel-kicker">PHP &amp; Laravel</span><strong>Laravel Rust is here: what it means if you write PHP</strong></a><a class="card rel-card" href="/guides/bun-vs-nodejs-production/"><span class="rel-kicker">Runtimes</span><strong>Bun vs Node.js in production: when I choose each</strong></a><a class="card rel-card" href="/work/private-ai-self-hosted-llm/"><span class="rel-kicker">Case study</span><strong>Private AI translation with self-hosted LLMs</strong></a></div>
         </section>
       </div>
     </article>

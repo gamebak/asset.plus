@@ -305,7 +305,7 @@ cat package.json   # list every vue-* dependency and check its Vue 3 support</co
           <ul class="cs-list">
             <li><strong>Development:</strong> Webpack bundles the whole app before the dev server starts. Vite serves your source files to the browser as native ES modules and only transforms the files a page actually requests, so start-up stays fast as the app grows.</li>
             <li><strong>Hot reload:</strong> a change replaces one module instead of rebuilding a bundle, so saving a file shows up almost instantly.</li>
-            <li><strong>Production builds:</strong> current Vite builds with Rolldown and processes CSS with Lightning CSS, both written in Rust, instead of a long chain of JavaScript loaders.</li>
+            <li><strong>Production builds:</strong> current Vite builds with Rolldown and processes CSS with Lightning CSS, both written in Rust, instead of a long chain of JavaScript loaders. That is also how most Laravel apps got their first Rust, long before <a href="/guides/laravel-rust/">Laravel Rust</a>.</li>
           </ul>
           <p>Do it while you're still on Vue 2.7, with <code>@vitejs/plugin-vue2</code>. Then step 2 only has to swap the plugin, and you change one thing at a time:</p>
           <figure class="cs-code"><figcaption>JavaScript · vite.config.js (Vue 2.7)</figcaption><pre><code>import { defineConfig } from &quot;vite&quot;;

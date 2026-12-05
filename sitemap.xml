@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://asset.plus/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
   </url>
   <url>
     <loc>https://asset.plus/work/private-ai-self-hosted-llm/</loc>
@@ -13,7 +13,7 @@
   </url>
   <url>
     <loc>https://asset.plus/guides/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
   </url>
   <url>
     <loc>https://asset.plus/guides/mcp-server-nodejs-internal-tools/</loc>
@@ -31,7 +31,7 @@
   </url>
   <url>
     <loc>https://asset.plus/guides/aws-lambda-cost-optimization-rust-arm64/</loc>
-    <lastmod>2026-12-01</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <image:image>
       <image:loc>https://asset.plus/assets/cards/aws-lambda-cost-optimization-rust-arm64-16x9.jpg</image:loc>
     </image:image>
@@ -59,7 +59,7 @@
   </url>
   <url>
     <loc>https://asset.plus/guides/vue-2-to-vue-3-migration/</loc>
-    <lastmod>2026-12-03</lastmod>
+    <lastmod>2026-12-04</lastmod>
     <image:image>
       <image:loc>https://asset.plus/assets/cards/vue-2-to-vue-3-migration-16x9.jpg</image:loc>
     </image:image>
@@ -111,6 +111,13 @@
     <lastmod>2026-12-03</lastmod>
     <image:image>
       <image:loc>https://asset.plus/assets/cards/node-20-end-of-life-upgrade-node-24-16x9.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://asset.plus/guides/laravel-rust/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <image:image>
+      <image:loc>https://asset.plus/assets/cards/laravel-rust-16x9.jpg</image:loc>
     </image:image>
   </url>
 </urlset>
