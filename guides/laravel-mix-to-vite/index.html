@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laravel Mix vs Vite: Migration Guide With Real Build Times</title>
+  <meta name="description" content="Laravel Mix vs Vite, measured on the same large Laravel app: 22.2 s builds on Mix, 5.3 s on Vite 6, 2.0 s on Vite 8, and half the JavaScript shipped. How I migrated, step by step, and what broke.">
+  <meta name="author" content="Alexandru Cobuz">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://asset.plus/guides/laravel-mix-to-vite/">
+  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Asset.plus">
+  <meta property="og:url" content="https://asset.plus/guides/laravel-mix-to-vite/">
+  <meta property="og:title" content="Laravel Mix vs Vite: what changed when I migrated a large Laravel app">
+  <meta property="og:description" content="Laravel Mix vs Vite, measured on the same large Laravel app: 22.2 s builds on Mix, 5.3 s on Vite 6, 2.0 s on Vite 8, and half the JavaScript shipped. How I migrated, step by step, and what broke.">
+  <meta property="og:image" content="https://asset.plus/assets/cards/laravel-mix-to-vite-16x9.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Cover image for “Laravel Mix vs Vite: what changed when I migrated a large Laravel app”">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@CobuzAlexandru">
+  <meta name="twitter:title" content="Laravel Mix vs Vite: what changed when I migrated a large Laravel app">
+  <meta name="twitter:description" content="Laravel Mix vs Vite, measured on the same large Laravel app: 22.2 s builds on Mix, 5.3 s on Vite 6, 2.0 s on Vite 8, and half the JavaScript shipped. How I migrated, step by step, and what broke.">
+  <meta name="twitter:image" content="https://asset.plus/assets/cards/laravel-mix-to-vite-16x9.jpg">
+  <meta name="twitter:image:alt" content="Cover image for “Laravel Mix vs Vite: what changed when I migrated a large Laravel app”">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://asset.plus/guides/laravel-mix-to-vite/#article",
+      "headline": "Laravel Mix vs Vite: what changed when I migrated a large Laravel app",
+      "description": "Laravel Mix vs Vite, measured on the same large Laravel app: 22.2 s builds on Mix, 5.3 s on Vite 6, 2.0 s on Vite 8, and half the JavaScript shipped. How I migrated, step by step, and what broke.",
+      "image": [
+        "https://asset.plus/assets/cards/laravel-mix-to-vite-16x9.jpg",
+        "https://asset.plus/assets/cards/laravel-mix-to-vite-4x3.jpg",
+        "https://asset.plus/assets/cards/laravel-mix-to-vite-1x1.jpg"
+      ],
+      "datePublished": "2026-12-08T09:00:00+02:00",
+      "dateModified": "2026-12-08T09:00:00+02:00",
+      "author": {
+        "@id": "https://asset.plus/#person"
+      },
+      "publisher": {
+        "@id": "https://asset.plus/#person"
+      },
+      "mainEntityOfPage": "https://asset.plus/guides/laravel-mix-to-vite/",
+      "about": [
+        "Laravel Mix",
+        "Vite",
+        "Laravel",
+        "webpack",
+        "Rolldown",
+        "Rollup",
+        "Vue"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://asset.plus/#person",
+      "name": "Alexandru Cobuz",
+      "url": "https://asset.plus/",
+      "jobTitle": "Senior Full-Stack Engineer",
+      "sameAs": [
+        "https://www.linkedin.com/in/alexandru-cobuz/",
+        "https://x.com/CobuzAlexandru",
+        "https://github.com/gamebak"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://asset.plus/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://asset.plus/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Laravel Mix vs Vite",
+          "item": "https://asset.plus/guides/laravel-mix-to-vite/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is Laravel Mix deprecated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not officially, and it still works. But its last release, 6.0.49, came out in June 2022, and new Laravel apps have used Vite by default since Laravel 9.19 that same month. Treat it as finished software that won't get new features."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is Vite faster than Laravel Mix?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. On the same large Laravel app, measured on an M1 MacBook, a production build took 22.2 seconds with Laravel Mix, 5.3 seconds with Vite 6 and 2.0 seconds with Vite 8. In development the gap is bigger, because Vite doesn't bundle the app up front."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What replaces mix() in Blade?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The @vite directive. List your entry files, for example @vite(['resources/css/app.css', 'resources/js/app.js']). It prints the right script and link tags for both the dev server and the production build."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to MIX_ environment variables?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Rename them to start with VITE_, and read them with import.meta.env.VITE_NAME instead of process.env.MIX_NAME. Vite only exposes variables with the VITE_ prefix to your frontend code."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I replace mix.copy() in Vite?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Vite has no built-in way to copy files that your code doesn't import. Use the vite-plugin-static-copy plugin, put the files in the public folder, or copy them in a separate npm script."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I migrate straight to Vite 8?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, if you can. My Vite 6 config from 2025 built on Vite 8 without changes, and builds got 2.6 times faster again. Vite 8 needs Node.js 20.19 or 22.12 and later."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="Asset.plus — home">
+        <img class="logo-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="logo-text">
+          <span class="logo-name">Asset<span class="logo-dot">.</span>plus</span>
+          <span class="logo-sub">Web &amp; Software Development</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#services">Services</a>
+        <a href="/#experience">Experience</a>
+        <a href="/guides/">Guides</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+        </button>
+        <a href="/#contact" class="btn btn-primary btn-sm header-cta">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="cs">
+      <header class="cs-hero">
+        <div class="container cs-narrow">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Laravel Mix vs Vite</span>
+          </nav>
+          <p class="eyebrow">Guide · PHP &amp; Laravel</p>
+          <h1>Laravel Mix vs Vite: what changed when I migrated a large Laravel app</h1>
+          <p class="cs-lead"><strong>In May 2025 I moved a large Laravel app from Laravel Mix to Vite.</strong> For this guide I went back and measured it: the same code, built with Mix, Vite 6 and Vite 8. Production builds went from <strong>22.2 seconds to 2.0</strong>, and the app shipped <strong>half the JavaScript</strong>. Here are the numbers, the migration step by step, and the parts no upgrade guide warned me about.</p>
+          <p class="cs-byline">By <a href="/">Alexandru Cobuz</a> · Senior full-stack engineer · 9 min read</p>
+        </div>
+      </header>
+
+      <div class="container cs-narrow cs-body">
+
+        <section>
+          <h2>The short answer</h2>
+          <ul class="cs-list">
+            <li><strong>Vite is faster, and it isn't close.</strong> On the same code, a production build took 22.2 s with Mix, 5.3 s with Vite 6 and 2.0 s with Vite 8. In development the gap is bigger, because Vite doesn't bundle the app before you can open it.</li>
+            <li><strong>Mix is finished, not broken.</strong> Its last release came out in June 2022, the same month Laravel made Vite the default. It still builds, but nothing new is coming.</li>
+            <li><strong>Most of the migration is config.</strong> <code>webpack.mix.js</code> becomes <code>vite.config.js</code>, <code>mix()</code> becomes <code>@vite</code>, <code>MIX_</code> becomes <code>VITE_</code>.</li>
+            <li><strong>The work is in the edges:</strong> copied files, pages that load bundles by file name, CSS <code>@import</code> order, and a missing native binary in Docker.</li>
+            <li><strong>Go straight to Vite 8.</strong> My Vite 6 config built on Vite 8 without a single change.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Laravel Mix vs Vite at a glance</h2>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th></th><th>Laravel Mix</th><th>Vite</th></tr></thead>
+              <tbody>
+                <tr><td>Bundler</td><td>webpack 5 (JavaScript)</td><td>Rolldown (Rust) since Vite 8; esbuild and Rollup before</td></tr>
+                <tr><td>Status</td><td>Last release 6.0.49, June 2022</td><td>Laravel's default since Laravel 9.19, actively developed</td></tr>
+                <tr><td>Development</td><td>Bundles everything, then rebuilds on change</td><td>Serves files as ES modules, transforms only what the page loads</td></tr>
+                <tr><td>Config</td><td><code>webpack.mix.js</code></td><td><code>vite.config.js</code> with <code>laravel-vite-plugin</code></td></tr>
+                <tr><td>In Blade</td><td><code>mix('js/app.js')</code></td><td><code>@vite(['resources/js/app.js'])</code></td></tr>
+                <tr><td>Env variables</td><td><code>MIX_*</code>, <code>process.env</code></td><td><code>VITE_*</code>, <code>import.meta.env</code></td></tr>
+                <tr><td>Copying files</td><td><code>mix.copy()</code> built in</td><td>Needs a plugin or the <code>public</code> folder</td></tr>
+                <tr><td>Output</td><td>Classic scripts with a webpack runtime</td><td>ES modules, loaded with <code>type="module"</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section>
+          <h2>The numbers, measured on the same code</h2>
+          <p>The app has about 2,300 frontend files, mostly Vue 3 components spread across a few dozen lazy-loaded tool pages, plus Tailwind and a handful of standalone CSS and JS entries. I exported two commits from its history into a clean folder: the last one on Laravel Mix, and the migration commit on Vite 6. Then I made a third copy of the migration commit and upgraded only the Vite packages to <strong>Vite 8.2.4</strong>. So all three builds compile the same application code.</p>
+          <p>Each build ran 5 times on an M1 MacBook with Node.js 22.14, with the output folder cleaned before every run. These are the medians:</p>
+          <figure class="cs-diagram"><svg viewBox="0 0 320 156" role="img" aria-labelledby="build-t build-d" style="min-width:0;max-width:440px;margin:0 auto"><title id="build-t">Production build time, same code</title><desc id="build-d">Median of 5 production builds on an M1 MacBook: Laravel Mix on webpack 5, 22.2 seconds; Vite 6, 5.3 seconds; Vite 8, 2.0 seconds.</desc><text x="0" y="22" font-size="15" font-weight="600" style="fill:var(--text)">Laravel Mix</text><rect x="96" y="10" width="170" height="16" rx="3" style="fill:var(--muted)"/><text x="272" y="23" font-size="13" style="fill:var(--text)">22.2 s</text><text x="0" y="82" font-size="15" font-weight="600" style="fill:var(--text)">Vite 6</text><rect x="96" y="70" width="41" height="16" rx="3" style="fill:var(--muted)"/><text x="143" y="83" font-size="13" style="fill:var(--text)">5.3 s</text><text x="0" y="142" font-size="15" font-weight="600" style="fill:var(--text)">Vite 8</text><rect x="96" y="130" width="15" height="16" rx="3" style="fill:var(--accent)"/><text x="117" y="143" font-size="13" style="fill:var(--text)">2.0 s</text></svg><figcaption>Median production build time, 5 runs each, same application code. Measured 8 December 2026.</figcaption></figure>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th></th><th>Laravel Mix</th><th>Vite 6</th><th>Vite 8</th></tr></thead>
+              <tbody>
+                <tr><td>Production build (median)</td><td>22.2 s</td><td>5.3 s</td><td>2.0 s</td></tr>
+                <tr><td>Slowest of 5 runs</td><td>22.4 s</td><td>6.2 s</td><td>2.5 s</td></tr>
+                <tr><td>JavaScript shipped</td><td>8.2 MB in 34 files</td><td>3.5 MB in 80 files</td><td>3.5 MB in 84 files</td></tr>
+                <tr><td>JavaScript, gzipped</td><td>1.9 MB</td><td>0.9 MB</td><td>0.9 MB</td></tr>
+                <tr><td>npm packages installed</td><td>1,787</td><td>1,284</td><td>1,285</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>What stood out:</p>
+          <ul class="cs-list">
+            <li><strong>Vite 6 was 4.2x faster than Mix, and Vite 8 another 2.6x on top.</strong> From Mix to Vite 8 that's 11x, without changing a line of the app.</li>
+            <li><strong>The first Mix build was much worse.</strong> The very first run after installing took 42.3 s. A CI runner that starts cold every time sees something closer to that number, on slower hardware than a laptop. That's how a build that takes 22 seconds on my machine took minutes in the pipeline.</li>
+            <li><strong>Development is where you feel it most.</strong> Starting Mix in watch mode took 15.8 s before the first page could load, every time. Vite's dev server doesn't bundle up front, so it's ready almost at once and only transforms the files the page asks for.</li>
+            <li><strong>Half the JavaScript.</strong> I didn't expect this one. I didn't trace every chunk, but most of it looks like splitting: my Mix config only named four libraries to split out, so shared code was repeated in many lazy-loaded chunks, while Vite moves shared modules into their own files automatically. More files, much less in total. Part of the gap is also CSS: Mix put the styles from Vue components inside the JavaScript, while Vite writes them to separate CSS files (about 0.8 MB).</li>
+            <li><strong>Fewer packages.</strong> Dropping webpack, its CLI, its loaders and plugins removed about 500 packages from <code>node_modules</code>. I also <a href="/guides/reduce-npm-dependencies/">removed a few unused dependencies</a> in the same change, so not all of that is Vite.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>How I migrated, step by step</h2>
+          <p>These steps follow the real migration commit, with the app-specific paths made generic.</p>
+
+          <h3>1. Swap the packages and scripts</h3>
+          <figure class="cs-code"><figcaption>Shell</figcaption><pre><code>npm uninstall laravel-mix webpack webpack-cli
+npm install --save-dev vite laravel-vite-plugin @vitejs/plugin-vue</code></pre></figure>
+          <p>Remove any webpack-only plugins and loaders too. In <code>package.json</code>, the scripts get shorter:</p>
+          <figure class="cs-code"><figcaption>package.json</figcaption><pre><code>"scripts": {
+  "dev": "vite",
+  "build": "vite build"
+}</code></pre></figure>
+
+          <h3>2. Turn webpack.mix.js into vite.config.js</h3>
+          <p>Every <code>mix.js()</code> and <code>mix.postCss()</code> call becomes an entry in the <code>input</code> list. Aliases move to <code>resolve.alias</code>.</p>
+          <figure class="cs-code"><figcaption>vite.config.js</figcaption><pre><code>import { defineConfig } from 'vite';
+import laravel from 'laravel-vite-plugin';
+import vue from '@vitejs/plugin-vue';
+import path from 'node:path';
+
+export default defineConfig({
+  plugins: [
+    laravel({
+      input: ['resources/css/app.css', 'resources/js/app.js'],
+      refresh: true,
+    }),
+    vue({
+      template: {
+        // keep absolute URLs like /images/logo.svg as they are,
+        // the way webpack left them
+        transformAssetUrls: { base: null, includeAbsolute: false },
+      },
+    }),
+  ],
+  resolve: {
+    alias: { '@': path.resolve(__dirname, 'resources/js') },
+  },
+});</code></pre></figure>
+          <p>The <code>transformAssetUrls</code> option matters if your Vue templates reference images from <code>public/</code> by absolute path. By default the Vue plugin turns those paths into module imports at build time; with this setting they stay plain URLs, as they were with webpack.</p>
+
+          <h3>3. Replace mix() in Blade</h3>
+          <figure class="cs-code"><figcaption>Blade · before and after</figcaption><pre><code>&lt;!-- before --&gt;
+&lt;link rel="stylesheet" href="{{ mix('css/app.css') }}"&gt;
+&lt;script src="{{ mix('js/app.js') }}"&gt;&lt;/script&gt;
+
+&lt;!-- after --&gt;
+@vite(['resources/css/app.css', 'resources/js/app.js'])</code></pre></figure>
+          <p>I went one step further and imported the CSS from the main JavaScript entry, so the layout only needs the JS entry. Vite still writes the CSS to its own file and <code>@vite</code> adds the <code>&lt;link&gt;</code> tag.</p>
+
+          <h3>4. Rename environment variables</h3>
+          <p><code>MIX_APP_NAME</code> becomes <code>VITE_APP_NAME</code>, and <code>process.env.MIX_APP_NAME</code> becomes <code>import.meta.env.VITE_APP_NAME</code>. You can point the new variable at an existing one in <code>.env</code>, which is what I did for a cache-busting token:</p>
+          <figure class="cs-code"><figcaption>.env</figcaption><pre><code>APP_TOKEN=...
+VITE_APP_TOKEN=${APP_TOKEN}</code></pre></figure>
+
+          <h3>5. Delete the webpack workarounds</h3>
+          <p>Anything starting with <code>__webpack_</code> has to go. In my case it was <code>__webpack_public_path__</code>, set at runtime so lazy-loaded chunks would load from the right folder. Vite's chunks import each other with relative paths, so I removed it. Also look for <code>require()</code> calls in frontend code: Vite expects <code>import</code>.</p>
+        </section>
+
+        <section>
+          <h2>What the upgrade guides don't warn you about</h2>
+          <ul class="cs-results">
+            <li><span class="cs-check" aria-hidden="true">1</span><div><strong><code>mix.copy()</code> has no built-in replacement.</strong> The <a href="https://laravel.com/docs/vite" target="_blank" rel="nofollow noopener">Laravel docs</a> say so: Vite won't copy files your code doesn't import. I used <a href="https://www.npmjs.com/package/vite-plugin-static-copy" target="_blank" rel="nofollow noopener">vite-plugin-static-copy</a> to copy a package's assets from <code>vendor/</code>. Note that it fails the whole build if the source folder is missing, for example when <code>composer install</code> hasn't run yet.</div></li>
+            <li><span class="cs-check" aria-hidden="true">2</span><div><strong>Pages that load bundles by file name break.</strong> Some pages in the app didn't use Blade layouts and loaded the built files directly. Vite's default file names include a content hash, which changes on every build. I set fixed names with a version token in <code>build.rollupOptions.output</code> and loaded them with <code>asset()</code>. And those script tags now need <code>type="module"</code>, because Vite outputs ES modules.</div></li>
+            <li><span class="cs-check" aria-hidden="true">3</span><div><strong>Keeping the old output folder costs you.</strong> To avoid touching the deploy scripts, I kept writing to <code>public/js</code> and <code>public/css</code> like Mix did, with the manifest named <code>mix-manifest.json</code>. That meant telling Laravel where to find it with <code>Vite::useBuildDirectory('')</code> and <code>Vite::useManifestFilename()</code>, plus a small plugin to clean old files before each build. If you can use Vite's default <code>public/build</code>, do.</div></li>
+            <li><span class="cs-check" aria-hidden="true">4</span><div><strong>CSS <code>@import</code> order.</strong> In plain CSS, <code>@import</code> must come first in the file. webpack was forgiving about it; Vite's PostCSS step warns and the import can end up ignored. Moving those imports into the JavaScript entry fixed most cases, and a 10-line PostCSS plugin moved the rest to the top.</div></li>
+            <li><span class="cs-check" aria-hidden="true">5</span><div><strong>The native binary is missing in Docker.</strong> Rollup and Rolldown ship platform-specific binaries as optional npm dependencies. With a lockfile created on a Mac, <code>npm install</code> on Linux can skip the Linux one because of a <a href="https://github.com/npm/cli/issues/4828" target="_blank" rel="nofollow noopener">known npm bug</a>, and the build fails with “Cannot find module @rollup/rollup-linux-x64-gnu”. I fixed it in the Dockerfile with <code>npm install --no-save @rollup/rollup-linux-x64-gnu</code>.</div></li>
+            <li><span class="cs-check" aria-hidden="true">6</span><div><strong>Post-build scripts become plugin hooks.</strong> Mix ran a plugin that rewrote image paths in the output files. In Vite, the same logic moved into a <code>closeBundle</code> hook in <code>vite.config.js</code>: a dozen lines, no extra package.</div></li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>The CI change I didn't plan</h2>
+          <p>The old Dockerfile had a step I had forgotten about. Because the webpack build was slow, it hashed every frontend source file, looked for a saved build with that hash in the package registry, and only ran webpack if none was found. After each build it compressed the output and uploaded it for next time. Seventeen lines of shell, and a cache that could go stale.</p>
+          <p>With Vite, building took less time than downloading the cached archive, so I deleted the whole thing. The pipeline now runs <code>npm run build</code> every time. Counting install and deploy, the frontend part went from about 3 minutes to under 20 seconds, as I described in my <a href="/guides/vue-2-to-vue-3-migration/">Vue 2 to Vue 3 guide</a>. The cache was a symptom: <strong>when a build is slow, you build infrastructure around it</strong>. When it's fast, that infrastructure can go.</p>
+        </section>
+
+        <section>
+          <h2>Then Vite 6 to Vite 8</h2>
+          <p>The app moved to Vite 8 later, with other dependency updates. For this guide I tested the jump on its own: the Vite 6 config from May 2025, with <code>build.rollupOptions</code>, a custom PostCSS plugin and three third-party plugins, <strong>built on Vite 8.2.4 without a single change</strong>. Vite 8 maps the old Rollup and esbuild options to Rolldown for you. The only new warning was about the config file's module format.</p>
+          <p>That jump took the build from 5.3 s to 2.0 s. Vite 8 replaced both esbuild and Rollup with Rolldown, which is written in Rust; I wrote more about what that means for PHP developers in <a href="/guides/laravel-rust/">Laravel Rust is here</a>. Vite 8 needs Node.js 20.19 or 22.12 and later, and plugins that rely on Rollup internals may need updates, so check the <a href="https://vite.dev/guide/migration" target="_blank" rel="nofollow noopener">migration guide</a>. But if you're still on Mix, there's no reason to stop at an older Vite.</p>
+        </section>
+
+        <section>
+          <h2>Should you migrate?</h2>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Your situation</th><th>My advice</th></tr></thead>
+              <tbody>
+                <tr><td>Small app, standard Mix config</td><td>Do it. Laravel's <a href="https://github.com/laravel/vite-plugin/blob/main/UPGRADE.md" target="_blank" rel="nofollow noopener">upgrade guide</a> covers almost everything, and it's an afternoon of work.</td></tr>
+                <tr><td>Large app with custom webpack config</td><td>Do it, but budget for the edges above. Port one entry at a time and compare the output.</td></tr>
+                <tr><td>App you only patch a few times a year</td><td>Mix will keep building. Migrate the next time you touch the frontend seriously.</td></tr>
+                <tr><td>Still on Vue 2 with Mix</td><td>Move to Vite first, then upgrade Vue. Doing both at once makes errors hard to trace.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>If your config is mostly standard, <a href="https://laravelshift.com/convert-laravel-mix-to-vite" target="_blank" rel="nofollow noopener">Laravel Shift</a> automates the conversion for a fee. It won't handle the custom parts, which in a large app are where the time goes.</p>
+        </section>
+
+        <section>
+          <h2>Sources and limits</h2>
+          <p>The build times are my own measurements from 8 December 2026: one app, one machine (M1 MacBook, Node.js 22.14), 5 runs per bundler, median reported. All three builds used the same application code, the commit that did the migration; Mix ran on the commit just before it, which differs mainly in build config, plus some reformatting and small fixes in a handful of files. Your numbers will depend on your app and hardware, and a CI runner will be slower. I didn't measure hot reload times. Laravel Mix's release date comes from the npm registry.</p>
+        </section>
+
+        <section class="cs-faq">
+          <h2>FAQ</h2>
+          <details>
+            <summary>Is Laravel Mix deprecated?</summary>
+            <p>Not officially, and it still works. But its last release, 6.0.49, came out in June 2022, and new Laravel apps have used Vite by default since Laravel 9.19 that same month. Treat it as finished software that won't get new features.</p>
+          </details>
+          <details>
+            <summary>Is Vite faster than Laravel Mix?</summary>
+            <p>Yes. On the same large Laravel app, measured on an M1 MacBook, a production build took 22.2 seconds with Laravel Mix, 5.3 seconds with Vite 6 and 2.0 seconds with Vite 8. In development the gap is bigger, because Vite doesn't bundle the app up front.</p>
+          </details>
+          <details>
+            <summary>What replaces mix() in Blade?</summary>
+            <p>The <code>@vite</code> directive. List your entry files, for example <code>@vite(['resources/css/app.css', 'resources/js/app.js'])</code>. It prints the right script and link tags for both the dev server and the production build.</p>
+          </details>
+          <details>
+            <summary>What happens to MIX_ environment variables?</summary>
+            <p>Rename them to start with <code>VITE_</code>, and read them with <code>import.meta.env.VITE_NAME</code> instead of <code>process.env.MIX_NAME</code>. Vite only exposes variables with the <code>VITE_</code> prefix to your frontend code.</p>
+          </details>
+          <details>
+            <summary>How do I replace mix.copy() in Vite?</summary>
+            <p>Vite has no built-in way to copy files that your code doesn't import. Use the vite-plugin-static-copy plugin, put the files in the <code>public</code> folder, or copy them in a separate npm script.</p>
+          </details>
+          <details>
+            <summary>Should I migrate straight to Vite 8?</summary>
+            <p>Yes, if you can. My Vite 6 config from 2025 built on Vite 8 without changes, and builds got 2.6 times faster again. Vite 8 needs Node.js 20.19 or 22.12 and later.</p>
+          </details>
+        </section>
+
+        <aside class="cs-cta">
+          <div>
+            <p class="eyebrow">Work with me</p>
+            <h2>Still building with Laravel Mix?</h2>
+            <p>I move Laravel apps from Laravel Mix to Vite, including the custom webpack config, the CI pipeline and the edge cases. Freelance &amp; contract, remote (EU, CET).</p>
+          </div>
+          <div class="cs-cta-actions">
+            <a href="/#contact" class="btn btn-primary">Get in touch</a>
+            <a href="/#services" class="btn btn-ghost">See services</a>
+          </div>
+        </aside>
+
+        <section class="cs-related">
+          <h2>Related</h2>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/laravel-rust/"><span class="rel-kicker">PHP &amp; Laravel</span><strong>Laravel Rust is here: what it means if you write PHP</strong></a><a class="card rel-card" href="/guides/vue-2-to-vue-3-migration/"><span class="rel-kicker">Vue &amp; Nuxt</span><strong>Vue 2 is end of life: how to upgrade to Vue 3</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/node-20-end-of-life-upgrade-node-24/"><span class="rel-kicker">Runtimes</span><strong>Node.js 20 is end of life: how to upgrade to Node 24 (or Bun)</strong></a></div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="footer-year">2026</span> Asset.plus · Alexandru Cobuz</span>
+      <a href="/guides/" class="footer-link">All guides →</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+
+</html>

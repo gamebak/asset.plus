@@ -51,7 +51,7 @@
         "https://asset.plus/assets/cards/laravel-rust-1x1.jpg"
       ],
       "datePublished": "2026-12-04T09:00:00+02:00",
-      "dateModified": "2026-12-04T09:00:00+02:00",
+      "dateModified": "2026-12-08T09:00:00+02:00",
       "author": {
         "@id": "https://asset.plus/#person"
       },
@@ -314,7 +314,7 @@ pub struct StorePost {
           <p>Most Laravel apps already run Rust code on every build, through Vite. The path there took two steps:</p>
           <figure class="cs-diagram"><svg viewBox="0 0 320 190" role="img" aria-labelledby="tool-t tool-d" style="min-width:0;max-width:440px;margin:0 auto"><title id="tool-t">How a Laravel app's frontend build changed</title><desc id="tool-d">Laravel Mix on webpack, written in JavaScript; then Vite 6 with esbuild in Go and Rollup in JavaScript, from May 2025 in my project; then Vite 8 with Rolldown in Rust, released March 2026.</desc><g class="d-box"><rect x="10" y="4" width="300" height="46" rx="10"/><text x="26" y="33">Laravel Mix · webpack</text><text class="d-sub" x="294" y="33" text-anchor="end">JavaScript</text></g><g class="d-arrow"><path d="M160 52V70"/><path d="M155 64l5 6 5-6"/></g><g class="d-box"><rect x="10" y="72" width="300" height="46" rx="10"/><text x="26" y="101">Vite 6 · esbuild + Rollup</text><text class="d-sub" x="294" y="101" text-anchor="end">Go + JS</text></g><g class="d-arrow"><path d="M160 120V138"/><path d="M155 132l5 6 5-6"/></g><g class="d-box d-accent"><rect x="10" y="140" width="300" height="46" rx="10"/><text x="26" y="169">Vite 8 · Rolldown</text><text class="d-sub" x="294" y="169" text-anchor="end">Rust</text></g></svg><figcaption>The frontend toolchain of a typical Laravel app since 2024. The bundler moved from JavaScript to native code.</figcaption></figure>
           <h3>What it was like for me</h3>
-          <p>I work on a large Laravel app: about 2,300 frontend files, including 353 Vue components. Until May 2025 it built with Laravel Mix on webpack 5. A build took <strong>minutes</strong>. Every change to the frontend meant waiting, and the wait was long enough to switch to something else and lose the thread.</p>
+          <p>I work on a large Laravel app: about 2,300 frontend files, including 353 Vue components. Until May 2025 it built with Laravel Mix on webpack 5. In CI, a build took <strong>minutes</strong>. Every change to the frontend meant waiting, and the wait was long enough to switch to something else and lose the thread.</p>
           <p>In May 2025 I moved it to Vite. The change was mostly config: <code>webpack.mix.js</code> became <code>vite.config.js</code>, the Blade layouts swapped <code>mix()</code> for the <code>@vite</code> directive, the CSS files became imports in the main JavaScript entry, and the <code>__webpack_public_path__</code> workaround could go. The lockfile went from 1,787 packages to 1,328, though I also <a href="/guides/reduce-npm-dependencies/">removed some unused packages</a> in the same change. After the move, the build itself took <strong>a few seconds</strong>. Counting the whole pipeline, with install and deploy, it went from about 3 minutes to under 20 seconds, as I wrote in my <a href="/guides/vue-2-to-vue-3-migration/">Vue 2 to Vue 3 guide</a>.</p>
           <p>That doesn't sound dramatic written down. In practice it changed how I work: I stopped batching frontend changes to avoid waiting for builds, and just tried things.</p>
           <h3>Was that Rust? Not yet</h3>
@@ -330,7 +330,7 @@ pub struct StorePost {
               <thead><tr><th>Your situation</th><th>My advice</th></tr></thead>
               <tbody>
                 <tr><td>Existing Laravel PHP app that works</td><td>Stay. Laravel PHP isn't going anywhere, and a rewrite is a rewrite.</td></tr>
-                <tr><td>Slow frontend builds on Laravel Mix</td><td>Move to Vite 8 first. It's the cheapest Rust you'll ever adopt.</td></tr>
+                <tr><td>Slow frontend builds on Laravel Mix</td><td><a href="/guides/laravel-mix-to-vite/">Move to Vite 8</a> first. It's the cheapest Rust you'll ever adopt.</td></tr>
                 <tr><td>One hot endpoint or a heavy queue worker</td><td>Try Octane or a better query first; then consider a small Rust service next to the PHP app.</td></tr>
                 <tr><td>New API with high traffic or tight server budget</td><td>Worth a prototype in Laravel Rust, if the team is ready to learn Rust.</td></tr>
                 <tr><td>Production app that needs to be stable next month</td><td>Wait for 1.0. Beta releases can still change APIs and config.</td></tr>
@@ -350,7 +350,7 @@ laravel dev   # app on http://127.0.0.1:8000</code></pre></figure>
 
         <section>
           <h2>Sources and limits</h2>
-          <p>The Laravel Rust details and benchmark numbers come from Laravel's launch posts of 1 December 2026; I haven't run the benchmark myself. The PHP figures come from W3Techs on 4 December 2026. The Laravel share is a rough range from trackers that disagree with each other. My build times are from my own work on one large Laravel app: I didn't keep exact timings from the webpack days, so I give them as I remember them, minutes against seconds.</p>
+          <p>The Laravel Rust details and benchmark numbers come from Laravel's launch posts of 1 December 2026; I haven't run the benchmark myself. The PHP figures come from W3Techs on 4 December 2026. The Laravel share is a rough range from trackers that disagree with each other. My build times are from my own work on one large Laravel app. I later measured the same code on my laptop: a production build took 22.2 s with Laravel Mix and 2.0 s with Vite 8; the details are in <a href="/guides/laravel-mix-to-vite/">Laravel Mix vs Vite</a>.</p>
         </section>
 
         <section class="cs-faq">
