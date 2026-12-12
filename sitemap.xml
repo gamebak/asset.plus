@@ -2,7 +2,7 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
   <url>
     <loc>https://asset.plus/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://asset.plus/work/private-ai-self-hosted-llm/</loc>
@@ -17,7 +17,7 @@
   </url>
   <url>
     <loc>https://asset.plus/guides/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-12</lastmod>
   </url>
   <url>
     <loc>https://asset.plus/guides/mcp-server-nodejs-internal-tools/</loc>
@@ -129,6 +129,13 @@
     <lastmod>2026-12-08</lastmod>
     <image:image>
       <image:loc>https://asset.plus/assets/cards/laravel-mix-to-vite-16x9.jpg</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://asset.plus/guides/node-24-memory-optimization/</loc>
+    <lastmod>2026-12-12</lastmod>
+    <image:image>
+      <image:loc>https://asset.plus/assets/cards/node-24-memory-optimization-16x9.jpg</image:loc>
     </image:image>
   </url>
 </urlset>
