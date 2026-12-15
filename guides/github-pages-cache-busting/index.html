@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GitHub Pages Cache: Why Updates Don't Show &amp; How to Fix It</title>
-  <meta name="description" content="GitHub Pages caches files for 10 minutes. Why CSS and JS updates don't show after a deploy, how to check, and a small cache-busting script to fix it.">
+  <title>GitHub Pages Not Updating After Commit? Why &amp; How to Fix It</title>
+  <meta name="description" content="GitHub Pages not updating after a commit? Publishing takes up to 10 minutes, then browsers cache files for 10 more. How to tell which, and fix it for good.">
   <meta name="author" content="Alexandru Cobuz">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://asset.plus/guides/github-pages-cache-busting/">
@@ -17,16 +17,16 @@
   <meta property="og:type" content="article">
   <meta property="og:site_name" content="Asset.plus">
   <meta property="og:url" content="https://asset.plus/guides/github-pages-cache-busting/">
-  <meta property="og:title" content="GitHub Pages cache: why your update doesn't show">
-  <meta property="og:description" content="GitHub Pages caches files for 10 minutes. Why CSS and JS updates don't show after a deploy, how to check, and a small cache-busting script to fix it.">
+  <meta property="og:title" content="GitHub Pages not updating after commit? Why and how to fix it">
+  <meta property="og:description" content="GitHub Pages not updating after a commit? Publishing takes up to 10 minutes, then browsers cache files for 10 more. How to tell which, and fix it for good.">
   <meta property="og:image" content="https://asset.plus/assets/cards/github-pages-cache-busting-16x9.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="675">
   <meta property="og:image:alt" content="Cover image for “GitHub Pages cache: why your update doesn&#x27;t show”">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:site" content="@CobuzAlexandru">
-  <meta name="twitter:title" content="GitHub Pages cache: why your update doesn't show">
-  <meta name="twitter:description" content="GitHub Pages caches files for 10 minutes. Why CSS and JS updates don't show after a deploy, how to check, and a small cache-busting script to fix it.">
+  <meta name="twitter:title" content="GitHub Pages not updating after commit? Why and how to fix it">
+  <meta name="twitter:description" content="GitHub Pages not updating after a commit? Publishing takes up to 10 minutes, then browsers cache files for 10 more. How to tell which, and fix it for good.">
   <meta name="twitter:image" content="https://asset.plus/assets/cards/github-pages-cache-busting-16x9.jpg">
   <meta name="twitter:image:alt" content="Cover image for “GitHub Pages cache: why your update doesn&#x27;t show”">
 
@@ -43,15 +43,15 @@
     {
       "@type": "Article",
       "@id": "https://asset.plus/guides/github-pages-cache-busting/#article",
-      "headline": "GitHub Pages cache: why your update doesn't show",
-      "description": "GitHub Pages caches files for 10 minutes. Why CSS and JS updates don't show after a deploy, how to check, and a small cache-busting script to fix it.",
+      "headline": "GitHub Pages not updating after commit? Why and how to fix it",
+      "description": "GitHub Pages not updating after a commit? Publishing takes up to 10 minutes, then browsers cache files for 10 more. How to tell which, and fix it for good.",
       "image": [
         "https://asset.plus/assets/cards/github-pages-cache-busting-16x9.jpg",
         "https://asset.plus/assets/cards/github-pages-cache-busting-4x3.jpg",
         "https://asset.plus/assets/cards/github-pages-cache-busting-1x1.jpg"
       ],
       "datePublished": "2026-11-24T21:00:00+02:00",
-      "dateModified": "2026-11-24T21:00:00+02:00",
+      "dateModified": "2026-12-15T12:00:00+02:00",
       "author": {
         "@id": "https://asset.plus/#person"
       },
@@ -107,6 +107,14 @@
     {
       "@type": "FAQPage",
       "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How long does it take GitHub Pages to update?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Usually a minute or two, but GitHub says publishing can take up to 10 minutes. After that, a browser that already has the old files can keep them for up to 10 more minutes (Cache-Control: max-age=600), so the worst case is about 20 minutes."
+          }
+        },
         {
           "@type": "Question",
           "name": "How long does GitHub Pages cache files?",
@@ -202,7 +210,7 @@
             <a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">GitHub Pages cache</span>
           </nav>
           <p class="eyebrow">Guide · Web performance</p>
-          <h1>GitHub Pages cache: why your update doesn't show</h1>
+          <h1>GitHub Pages not updating after commit? Why and how to fix it</h1>
           <p class="cs-lead">You deployed, the workflow is green, and the site still looks old. On <strong>GitHub Pages</strong> the usual cause is a <strong>10-minute browser cache</strong> you can't configure. Here's how to confirm it, and a small script that stops it from breaking your CSS and JavaScript.</p>
           <p class="cs-byline">By <a href="/">Alexandru Cobuz</a> · Senior full-stack engineer · 5 min read</p>
         </div>
@@ -221,8 +229,8 @@
         </section>
 
         <section>
-          <h2>Is it the deploy or the cache?</h2>
-          <p>Two delays look the same. GitHub says changes can take <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="nofollow noopener">up to 10 minutes to publish</a>, and only then does the browser cache matter. Find out which one you have:</p>
+          <h2>How long does GitHub Pages take to update?</h2>
+          <p>Up to about 20 minutes in the worst case: up to 10 minutes to publish, then up to 10 minutes of browser cache. Two delays look the same. GitHub says changes can take <a href="https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site" target="_blank" rel="nofollow noopener">up to 10 minutes to publish</a>, and only then does the browser cache matter. Find out which one you have:</p>
           <figure class="cs-code"><figcaption>Shell</figcaption><pre><code># what is live right now?
 curl -sI https://example.com/styles.css
 
@@ -357,6 +365,10 @@ jobs:
 
         <section class="cs-faq">
           <h2>FAQ</h2>
+          <details>
+            <summary>How long does it take GitHub Pages to update?</summary>
+            <p>Usually a minute or two, but GitHub says publishing can take up to 10 minutes. After that, a browser that already has the old files can keep them for up to 10 more minutes (Cache-Control: max-age=600), so the worst case is about 20 minutes.</p>
+          </details>
           <details>
             <summary>How long does GitHub Pages cache files?</summary>
             <p>10 minutes. In November 2026, GitHub Pages sent Cache-Control: max-age=600 for HTML, CSS and images. After that the browser checks whether the file has changed.</p>

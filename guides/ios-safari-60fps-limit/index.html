@@ -51,7 +51,7 @@
         "https://asset.plus/assets/cards/ios-safari-60fps-limit-1x1.jpg"
       ],
       "datePublished": "2026-11-25T15:00:00+02:00",
-      "dateModified": "2026-11-25T15:00:00+02:00",
+      "dateModified": "2026-12-15T12:00:00+02:00",
       "author": {
         "@id": "https://asset.plus/#person"
       },
@@ -131,6 +131,14 @@
           "acceptedAnswer": {
             "@type": "Answer",
             "text": "Not by default. It runs at about 60 per second unless the user turns off the Prefer Page Rendering Updates near 60fps flag in Safari's settings."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I turn off Prefer Page Rendering Updates near 60fps?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On iPhone, open Settings, Apps, Safari, Advanced, Feature Flags (on iOS 17 and older: Settings, Safari, Advanced, Feature Flags) and switch off Prefer Page Rendering Updates near 60fps. It only changes your own phone, so use it for testing, not as a fix for users."
           }
         },
         {
@@ -217,6 +225,12 @@
           <p>If you build native, a ProMotion iPhone gives you up to 120 frames a second. If you're strictly a web developer, you get half, on the same phone and the same screen. You can remove frameworks, shrink bundles and optimise every function, and you still hit the same wall. That's what made it a pain: <strong>it wasn't my code, so I couldn't fix it</strong>.</p>
           <figure class="cs-diagram"><svg viewBox="0 0 320 146" role="img" aria-labelledby="fps-t fps-d" style="min-width:0;max-width:440px;margin:0 auto"><title id="fps-t">Frames in 100 milliseconds at 60fps and 120Hz</title><desc id="fps-d">In 100 milliseconds a 60fps page shows 6 frames, one every 16.7 ms. A 120Hz screen can show 12, one every 8.3 ms.</desc><text x="0" y="32" font-size="15" font-weight="600" style="fill:var(--text)">Safari page: 60fps</text><text x="320" y="32" font-size="15" text-anchor="end" style="fill:var(--text)">every 16.7 ms</text><rect x="0.0" y="44" width="50.3" height="24" rx="4" style="fill:var(--muted)"/><rect x="53.3" y="44" width="50.3" height="24" rx="4" style="fill:var(--muted)"/><rect x="106.7" y="44" width="50.3" height="24" rx="4" style="fill:var(--muted)"/><rect x="160.0" y="44" width="50.3" height="24" rx="4" style="fill:var(--muted)"/><rect x="213.3" y="44" width="50.3" height="24" rx="4" style="fill:var(--muted)"/><rect x="266.7" y="44" width="50.3" height="24" rx="4" style="fill:var(--muted)"/><text x="0" y="104" font-size="15" font-weight="600" style="fill:var(--text)">Screen: 120Hz</text><text x="320" y="104" font-size="15" text-anchor="end" style="fill:var(--text)">every 8.3 ms</text><rect x="0.0" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="26.7" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="53.3" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="80.0" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="106.7" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="133.3" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="160.0" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="186.7" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="213.3" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="240.0" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="266.7" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/><rect x="293.3" y="116" width="23.7" height="24" rx="4" style="fill:var(--accent)"/></svg><figcaption>The same 100 milliseconds. The screen can show 12 frames, but the page gets 6.</figcaption></figure>
           <p>WebKit has <a href="https://webkit.github.io/explainers/animation-frame-rate" target="_blank" rel="nofollow noopener">two reasons</a>: higher frame rates use more power, and some pages misbehave when their callbacks run faster than 60 times a second. Fair reasons, but the choice isn't left to the developer. There is a Safari setting, “Prefer Page Rendering Updates near 60fps”, but you can't ask your users to dig through feature flags.</p>
+        </section>
+
+        <section>
+          <h2>The “Prefer Page Rendering Updates near 60fps” setting</h2>
+          <p>This is the Safari feature flag behind the limit. It is on by default. To turn it off on an iPhone, open <strong>Settings → Apps → Safari → Advanced → Feature Flags</strong> (on iOS 17 and older: Settings → Safari → Advanced → Feature Flags) and switch off <strong>Prefer Page Rendering Updates near 60fps</strong>. On a ProMotion iPhone, <code>requestAnimationFrame</code> can then run at up to 120 per second.</p>
+          <p>It's useful for testing your own app on your own phone. It doesn't help your users, because almost nobody changes Safari's feature flags. That's why the rest of this guide works with the flag left on.</p>
         </section>
 
         <section>
@@ -436,6 +450,10 @@ watchScroll(pad, move);</code></pre></figure>
             <p>Not by default. It runs at about 60 per second unless the user turns off the Prefer Page Rendering Updates near 60fps flag in Safari's settings.</p>
           </details>
           <details>
+            <summary>How do I turn off Prefer Page Rendering Updates near 60fps?</summary>
+            <p>On iPhone, open Settings, Apps, Safari, Advanced, Feature Flags (on iOS 17 and older: Settings, Safari, Advanced, Feature Flags) and switch off Prefer Page Rendering Updates near 60fps. It only changes your own phone, so use it for testing, not as a fix for users.</p>
+          </details>
+          <details>
             <summary>Does OffscreenCanvas bypass the 60fps limit?</summary>
             <p>In current WebKit on iOS, yes, according to Rida F'kih's tests. Frames from an OffscreenCanvas don't wait for the page's next rendering update. It isn't a guaranteed behaviour, so a future Safari version could change it.</p>
           </details>
@@ -459,7 +477,7 @@ watchScroll(pad, move);</code></pre></figure>
 
         <section class="cs-related">
           <h2>Related</h2>
-          <div class="rel-grid"><a class="card rel-card" href="/guides/localstorage-done-right/"><span class="rel-kicker">Browser storage</span><strong>localStorage done right: a safe 30-line wrapper</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/opfs-vs-indexeddb-benchmark/"><span class="rel-kicker">Browser storage</span><strong>OPFS vs IndexedDB: a benchmark you can run yourself</strong></a><a class="card rel-card" href="/guides/github-pages-cache-busting/"><span class="rel-kicker">Web performance</span><strong>GitHub Pages cache: why your update doesn't show</strong></a></div>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/localstorage-done-right/"><span class="rel-kicker">Browser storage</span><strong>localStorage done right: a safe 30-line wrapper</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/opfs-vs-indexeddb-benchmark/"><span class="rel-kicker">Browser storage</span><strong>OPFS vs IndexedDB: a benchmark you can run yourself</strong></a><a class="card rel-card" href="/guides/github-pages-cache-busting/"><span class="rel-kicker">Web performance</span><strong>GitHub Pages not updating after commit? Why and how to fix it</strong></a></div>
         </section>
       </div>
     </article>
