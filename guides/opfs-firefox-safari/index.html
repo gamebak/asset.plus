@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPFS in Firefox and Safari: What Works and What Breaks (Tested)</title>
+  <meta name="description" content="I tested OPFS in Firefox 160 and Safari 26.6: what works, why it fails in private windows, Safari's two-argument move(), different error names and quota, with fixes.">
+  <meta name="author" content="Alexandru Cobuz">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://asset.plus/guides/opfs-firefox-safari/">
+  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Asset.plus">
+  <meta property="og:url" content="https://asset.plus/guides/opfs-firefox-safari/">
+  <meta property="og:title" content="OPFS in Firefox and Safari: what works and what breaks">
+  <meta property="og:description" content="I tested OPFS in Firefox 160 and Safari 26.6: what works, why it fails in private windows, Safari's two-argument move(), different error names and quota, with fixes.">
+  <meta property="og:image" content="https://asset.plus/assets/cards/opfs-firefox-safari-16x9.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Cover image for “OPFS in Firefox and Safari: what works and what breaks”">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@CobuzAlexandru">
+  <meta name="twitter:title" content="OPFS in Firefox and Safari: what works and what breaks">
+  <meta name="twitter:description" content="I tested OPFS in Firefox 160 and Safari 26.6: what works, why it fails in private windows, Safari's two-argument move(), different error names and quota, with fixes.">
+  <meta name="twitter:image" content="https://asset.plus/assets/cards/opfs-firefox-safari-16x9.jpg">
+  <meta name="twitter:image:alt" content="Cover image for “OPFS in Firefox and Safari: what works and what breaks”">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://asset.plus/guides/opfs-firefox-safari/#article",
+      "headline": "OPFS in Firefox and Safari: what works and what breaks",
+      "description": "I tested OPFS in Firefox 160 and Safari 26.6: what works, why it fails in private windows, Safari's two-argument move(), different error names and quota, with fixes.",
+      "image": [
+        "https://asset.plus/assets/cards/opfs-firefox-safari-16x9.jpg",
+        "https://asset.plus/assets/cards/opfs-firefox-safari-4x3.jpg",
+        "https://asset.plus/assets/cards/opfs-firefox-safari-1x1.jpg"
+      ],
+      "datePublished": "2026-12-18T09:00:00+02:00",
+      "dateModified": "2026-12-18T09:00:00+02:00",
+      "author": {
+        "@id": "https://asset.plus/#person"
+      },
+      "publisher": {
+        "@id": "https://asset.plus/#person"
+      },
+      "mainEntityOfPage": "https://asset.plus/guides/opfs-firefox-safari/",
+      "about": [
+        "Origin Private File System",
+        "OPFS",
+        "Firefox",
+        "Safari",
+        "File System API",
+        "Browser storage"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://asset.plus/#person",
+      "name": "Alexandru Cobuz",
+      "url": "https://asset.plus/",
+      "jobTitle": "Senior Full-Stack Engineer",
+      "sameAs": [
+        "https://www.linkedin.com/in/alexandru-cobuz/",
+        "https://x.com/CobuzAlexandru",
+        "https://github.com/gamebak"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://asset.plus/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://asset.plus/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "OPFS in Firefox and Safari",
+          "item": "https://asset.plus/guides/opfs-firefox-safari/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Firefox support OPFS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, in normal windows. In my tests in Firefox 160, getDirectory(), createWritable() and createSyncAccessHandle() in a dedicated worker all worked. In a private window, navigator.storage.getDirectory() threw a SecurityError, so OPFS isn't available there at all."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does Safari support OPFS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Safari 26.6 supported getDirectory(), createWritable(), and createSyncAccessHandle() in dedicated workers and even in SharedWorkers. The differences are in the details: move() needs a folder and a name, lock conflicts throw InvalidStateError, and some failures come back as UnknownError."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does OPFS throw SecurityError in Firefox?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most likely because the page is in a private window. Firefox doesn't offer OPFS in private browsing, so navigator.storage.getDirectory() rejects with SecurityError. Catch the error and fall back to IndexedDB or memory for that session."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does move() throw 'Not enough arguments' in Safari?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Safari's move() needs two arguments: the destination folder and the new name. move('new.txt') and move(folder) both throw TypeError: Not enough arguments in Safari 26.6. move(folder, 'new.txt') works in Chrome, Firefox and Safari, so always use that form."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use createSyncAccessHandle on the main thread?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. In Chrome, Firefox and Safari it only exists in workers. Chrome and Firefox expose it only in dedicated workers; Safari also exposes it in SharedWorkers. On the main thread, use createWritable() and getFile() instead."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much can I store in OPFS in Firefox and Safari?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the disk. On my Mac with 240 GB free, navigator.storage.estimate() reported 10.74 GB for Firefox 160 and Chrome 159, and 82.46 GB for Safari 26.6. OPFS shares that quota with IndexedDB and the Cache API, so always check estimate() instead of assuming a number."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="Asset.plus — home">
+        <img class="logo-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="logo-text">
+          <span class="logo-name">Asset<span class="logo-dot">.</span>plus</span>
+          <span class="logo-sub">Web &amp; Software Development</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#services">Services</a>
+        <a href="/#experience">Experience</a>
+        <a href="/guides/">Guides</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+        </button>
+        <a href="/#contact" class="btn btn-primary btn-sm header-cta">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="cs">
+      <header class="cs-hero">
+        <div class="container cs-narrow">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">OPFS in Firefox and Safari</span>
+          </nav>
+          <p class="eyebrow">Guide · Browser storage</p>
+          <h1>OPFS in Firefox and Safari: what works and what breaks</h1>
+          <p class="cs-lead"><strong>Most OPFS examples are written and tested in Chrome.</strong> I ran the same feature test in <strong>Firefox 160 and Safari 26.6</strong>, on the main thread, in a dedicated worker and in a SharedWorker. The core API works in both. What breaks is the edge: <strong>no OPFS at all in a Firefox private window</strong>, a <code>move()</code> in Safari that needs <strong>two arguments</strong>, and the same failure reported with <strong>three different error names</strong>.</p>
+          <p class="cs-byline">By <a href="/">Alexandru Cobuz</a> · Senior full-stack engineer · 8 min read</p>
+        </div>
+      </header>
+
+      <div class="container cs-narrow cs-body">
+
+        <section>
+          <h2>The short answer</h2>
+          <ul class="cs-list">
+            <li><strong>OPFS works in current Firefox and Safari.</strong> <code>getDirectory()</code>, <code>createWritable()</code> and <code>createSyncAccessHandle()</code> in a dedicated worker all passed, and the sync handle's methods return values directly in both.</li>
+            <li><strong>Private windows are the big gap.</strong> Firefox 160 threw <code>SecurityError</code> from <code>getDirectory()</code>, and Safari's engine failed with <code>UnknownError</code>. Always have a fallback.</li>
+            <li><strong>Safari's <code>move()</code> needs a folder and a name.</strong> <code>move('new.txt')</code> throws <code>TypeError: Not enough arguments</code>. <code>move(folder, 'new.txt')</code> works everywhere.</li>
+            <li><strong>Errors have different names.</strong> A locked file is <code>NoModificationAllowedError</code> in Chrome and Firefox, <code>InvalidStateError</code> in Safari.</li>
+            <li><strong>Some features are Chrome-only:</strong> <code>FileSystemObserver</code>, <code>handle.remove()</code> and the <code>readwrite-unsafe</code> lock mode. Safari has its own extra: sync handles in a SharedWorker.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>What I tested</h2>
+          <p>I wrote one test page that checks each OPFS feature, then runs the same checks in a dedicated worker and in a SharedWorker. I opened it in the browsers installed on my M1 MacBook Air: <strong>Chrome 159, Firefox 160 and Safari 26.6.2</strong>, with normal profiles. For private browsing I used a real Firefox private window. I couldn't automate a real Safari private window, so that row comes from WebKit 27.2 (the engine behind Safari) in a private, non-persistent session.</p>
+          <p>I also ran everything in Playwright's Chromium 161, Firefox 162 and WebKit 27.2. Their results matched the installed browsers on every feature below, with two exceptions: Playwright doesn't reproduce a real Firefox private window, and one error name differs in the newer WebKit, as noted in the errors table.</p>
+        </section>
+
+        <section>
+          <h2>OPFS support in Firefox and Safari</h2>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Feature</th><th>Chrome 159</th><th>Firefox 160</th><th>Safari 26.6</th></tr></thead>
+              <tbody>
+                <tr><td><code>navigator.storage.getDirectory()</code></td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td><code>createWritable()</code>, with seek and truncate</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td><code>createSyncAccessHandle()</code> in a dedicated worker</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td><code>createSyncAccessHandle()</code> in a SharedWorker</td><td>No</td><td>No</td><td><strong>Yes</strong></td></tr>
+                <tr><td><code>createSyncAccessHandle()</code> on the main thread</td><td>No</td><td>No</td><td>No</td></tr>
+                <tr><td>Sync handle methods return values directly</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td><code>move(folder, 'name')</code></td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td><code>move('name')</code> or <code>move(folder)</code></td><td>Yes</td><td>Yes</td><td><strong>No:</strong> TypeError</td></tr>
+                <tr><td>Moving a folder</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td><code>handle.remove()</code></td><td>Yes</td><td>No</td><td>No</td></tr>
+                <tr><td><code>FileSystemObserver</code></td><td>Yes</td><td>No</td><td>No</td></tr>
+                <tr><td><code>readwrite-unsafe</code> lock mode</td><td>Yes</td><td>Ignored</td><td>Ignored</td></tr>
+                <tr><td><code>resolve()</code>, <code>isSameEntry()</code>, <code>entries()</code></td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+                <tr><td>Private window</td><td>Yes¹</td><td><strong>No:</strong> SecurityError</td><td><strong>No:</strong> UnknownError²</td></tr>
+                <tr><td><code>storage.persist()</code></td><td>false, no prompt</td><td>Asks the user</td><td>false, no prompt</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>¹ Tested in Chromium's private, non-persistent session. ² Tested in WebKit 27.2's private session, not in a real Safari private window.</p>
+        </section>
+
+        <section>
+          <h2>Private windows: no OPFS in Firefox or Safari</h2>
+          <p>This is the one that reaches users. In a Firefox private window, the very first call fails:</p>
+          <figure class="cs-code"><figcaption>Firefox 160, private window</figcaption><pre><code>await navigator.storage.getDirectory();
+// SecurityError: Security error when calling GetDirectory</code></pre></figure>
+          <p>It isn't a bug in your code. Firefox <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1785125" target="_blank" rel="nofollow noopener">doesn't offer OPFS in private browsing</a>, and <a href="https://developer.mozilla.org/en-US/docs/Web/API/StorageManager/getDirectory" target="_blank" rel="nofollow noopener">MDN notes</a> that <code>getDirectory()</code> can throw a SecurityError in private mode. In WebKit's private session it failed too, with <code>UnknownError: The operation failed for an unknown transient reason (e.g. out of memory)</code>. It isn't out of memory: OPFS just isn't there.</p>
+          <p>So never assume OPFS exists because the method does. Try it once at startup and keep the result:</p>
+          <figure class="cs-code"><figcaption>JavaScript · open OPFS with a fallback</figcaption><pre><code>export async function getOpfsRoot() {
+  if (!navigator.storage?.getDirectory) return null; // very old browser
+  try {
+    return await navigator.storage.getDirectory();
+  } catch (e) {
+    // Firefox private window: SecurityError
+    // Safari's engine, private session: UnknownError
+    console.warn('OPFS unavailable:', e.name);
+    return null; // use IndexedDB or memory for this session
+  }
+}</code></pre></figure>
+          <p>When it returns <code>null</code>, keep the data in memory or IndexedDB for that session and tell the user it won't be saved. In a private window they usually expect that anyway.</p>
+        </section>
+
+        <section>
+          <h2>Safari's move() needs a folder and a name</h2>
+          <p>The spec lets you call <code>move()</code> three ways: a new name, a new folder, or both. Chrome and Firefox accept all three. Safari 26.6 only accepts both, and the others fail before doing anything:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Call</th><th>Chrome</th><th>Firefox</th><th>Safari</th></tr></thead>
+              <tbody>
+                <tr><td><code>file.move('new.txt')</code></td><td>Renames</td><td>Renames</td><td>TypeError: Not enough arguments</td></tr>
+                <tr><td><code>file.move(folder)</code></td><td>Moves</td><td>Moves</td><td>TypeError: Not enough arguments</td></tr>
+                <tr><td><code>file.move(folder, 'new.txt')</code></td><td>Moves and renames</td><td>Moves and renames</td><td>Moves and renames</td></tr>
+                <tr><td><code>file.move(sameFolder, 'new.txt')</code></td><td>Renames</td><td>Renames</td><td>Renames</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>In Safari, <code>move.length</code> is 2, against 1 in the other two, which is a quick way to see it. The fix is simply to always pass both arguments. To rename, pass the folder the file is already in:</p>
+          <figure class="cs-code"><figcaption>JavaScript · rename and move in every browser</figcaption><pre><code>// Always pass the folder AND the name: the only form Safari accepts
+export async function renameFile(dir, oldName, newName) {
+  const file = await dir.getFileHandle(oldName);
+  await file.move(dir, newName);
+  return file; // the same handle now points to newName
+}
+
+export async function moveFile(fromDir, toDir, name) {
+  const file = await fromDir.getFileHandle(name);
+  await file.move(toDir, name);
+  return file;
+}</code></pre></figure>
+          <p>After a move, the old handle followed the file in all three browsers, so you can keep writing through it. Moving a whole folder worked in Firefox and Safari, but not in Chrome, where directory handles have no <code>move()</code>. If you need that in Chrome, copy the files into a new folder and delete the old one.</p>
+        </section>
+
+        <section>
+          <h2>Same failure, different error names</h2>
+          <p>Code that checks <code>e.name</code> for one browser's error silently does the wrong thing in the others. These are the names I got:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Situation</th><th>Chrome</th><th>Firefox</th><th>Safari 26.6</th></tr></thead>
+              <tbody>
+                <tr><td>Second sync handle on a file that's already open</td><td>NoModificationAllowedError</td><td>NoModificationAllowedError</td><td>InvalidStateError</td></tr>
+                <tr><td><code>getDirectory()</code> in a private window</td><td>Works</td><td>SecurityError</td><td>UnknownError (WebKit)</td></tr>
+                <tr><td>Removing a folder that isn't empty, without <code>recursive</code></td><td>InvalidModificationError</td><td>InvalidModificationError</td><td>UnknownError³</td></tr>
+                <tr><td>Calling <code>move()</code> with one argument</td><td>Works</td><td>Works</td><td>TypeError</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>³ WebKit 27.2 already returns InvalidModificationError here, so newer Safari versions should match the others.</p>
+          <figure class="cs-code"><figcaption>JavaScript · check by meaning, not by one error name</figcaption><pre><code>// Another tab, worker or stream has the file open
+export const isLocked = (e) =>
+  e?.name === 'NoModificationAllowedError' || // Chrome, Firefox
+  e?.name === 'InvalidStateError';            // Safari
+
+// OPFS isn't available at all (private window)
+export const isUnavailable = (e) =>
+  e?.name === 'SecurityError' || // Firefox
+  e?.name === 'UnknownError';    // Safari's engine</code></pre></figure>
+          <p>For deleting folders, always pass <code>{ recursive: true }</code> when you mean it. Then the "not empty" error never happens, and you don't depend on Safari's <code>UnknownError</code>. If a second tab can open the same file, the lock error is covered in depth in <a href="/guides/opfs-multiple-tabs/">OPFS in multiple tabs</a>.</p>
+        </section>
+
+        <section>
+          <h2>Workers: where the fast API is allowed</h2>
+          <p><code>createSyncAccessHandle()</code> is the fastest way to read and write OPFS, and it never exists on the main thread. Writing 20 MB through it took 9–10 ms in a dedicated worker in all three browsers. Where else you can use it differs:</p>
+          <ul class="cs-list">
+            <li><strong>Dedicated worker:</strong> works in Chrome, Firefox and Safari. This is the safe choice.</li>
+            <li><strong>SharedWorker:</strong> Safari only. Chrome and Firefox don't expose the method there, so a design that relies on it breaks outside Safari.</li>
+            <li><strong>Main thread:</strong> nowhere. Use <code>createWritable()</code> to write and <code>getFile()</code> to read; both worked everywhere, in workers too.</li>
+          </ul>
+          <p>In my tests every browser returned plain values from the sync handle's <code>read()</code>, <code>write()</code>, <code>getSize()</code> and <code>flush()</code>, not promises. If you find code that <code>await</code>s them, it still works: awaiting a number just gives you the number.</p>
+        </section>
+
+        <section>
+          <h2>Quota and persistence</h2>
+          <p>OPFS shares one quota with IndexedDB and the Cache API. What <code>navigator.storage.estimate()</code> reported on my Mac, with 240 GB of free disk:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Browser</th><th>Reported quota</th><th><code>persist()</code></th></tr></thead>
+              <tbody>
+                <tr><td>Chrome 159</td><td>10.74 GB</td><td>Returned false, no prompt</td></tr>
+                <tr><td>Firefox 160</td><td>10.74 GB</td><td>Showed a permission prompt and waited</td></tr>
+                <tr><td>Safari 26.6</td><td>82.46 GB</td><td>Returned false, no prompt</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>Safari is the generous one. Since Safari 17, WebKit lets a browser origin use <a href="https://webkit.org/blog/14403/updates-to-storage-policy/" target="_blank" rel="nofollow noopener">up to 60% of the disk</a>, and when space runs out it deletes whole origins, least recently used first. Your numbers will differ with the disk, so check <code>estimate()</code> before a big write.</p>
+          <p>The Firefox prompt matters for UX. Call <code>navigator.storage.persist()</code> on page load and Firefox users see a permission prompt they didn't ask for, while your promise waits until they answer. Call it after an action that explains why, such as "Keep my files offline".</p>
+        </section>
+
+        <section>
+          <h2>Check your browser</h2>
+          <p>This runs the same checks on this page, in your browser. It creates a small test folder in this site's private storage and deletes it afterwards. Nothing leaves your device.</p>
+          <div class="bench card">
+            <div class="bench-controls">
+              <button type="button" class="btn btn-primary btn-sm" id="opfs-check">Run the check</button>
+            </div>
+            <div id="opfs-out" class="bench-out" aria-live="polite"><p class="bench-meta">Results appear here.</p></div>
+          </div>
+        </section>
+
+        <section>
+          <h2>Practical rules</h2>
+          <ul class="cs-list">
+            <li><strong>Open OPFS once, inside try/catch,</strong> and have a fallback for private windows.</li>
+            <li><strong>Always call <code>move(folder, name)</code></strong> with both arguments.</li>
+            <li><strong>Check errors by meaning:</strong> one helper for "locked", one for "unavailable", each with every browser's name.</li>
+            <li><strong>Do heavy work in a dedicated worker,</strong> not a SharedWorker, unless you only target Safari.</li>
+            <li><strong>Treat <code>FileSystemObserver</code>, <code>remove()</code> and <code>readwrite-unsafe</code> as Chrome extras,</strong> and feature-detect them.</li>
+            <li><strong>Ask for persistence after a user action,</strong> because Firefox shows a prompt.</li>
+            <li><strong>Test in a Firefox private window</strong> before you ship. It's the easiest way to see the fallback path.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Sources and limits</h2>
+          <p>All results are my own tests from 18 December 2026 on an M1 MacBook Air (8 GB, macOS 26.6.2), in Chrome 159, Firefox 160 and Safari 26.6.2 with normal profiles, and in Playwright's Chromium 161, Firefox 162 and WebKit 27.2. The private-window result for Firefox comes from a real private window; the one for Safari comes from WebKit's private session, not from Safari itself. Quota values depend on disk size and free space. Background on Firefox private browsing comes from <a href="https://bugzilla.mozilla.org/show_bug.cgi?id=1785125" target="_blank" rel="nofollow noopener">Mozilla bug 1785125</a>, and Safari's quota rules from WebKit's <a href="https://webkit.org/blog/14403/updates-to-storage-policy/" target="_blank" rel="nofollow noopener">Updates to Storage Policy</a>.</p>
+        </section>
+
+        <section class="cs-faq">
+          <h2>FAQ</h2>
+          <details>
+            <summary>Does Firefox support OPFS?</summary>
+            <p>Yes, in normal windows. In my tests in Firefox 160, <code>getDirectory()</code>, <code>createWritable()</code> and <code>createSyncAccessHandle()</code> in a dedicated worker all worked. In a private window, <code>navigator.storage.getDirectory()</code> threw a SecurityError, so OPFS isn't available there at all.</p>
+          </details>
+          <details>
+            <summary>Does Safari support OPFS?</summary>
+            <p>Yes. Safari 26.6 supported <code>getDirectory()</code>, <code>createWritable()</code>, and <code>createSyncAccessHandle()</code> in dedicated workers and even in SharedWorkers. The differences are in the details: <code>move()</code> needs a folder and a name, lock conflicts throw InvalidStateError, and some failures come back as UnknownError.</p>
+          </details>
+          <details>
+            <summary>Why does OPFS throw SecurityError in Firefox?</summary>
+            <p>Most likely because the page is in a private window. Firefox doesn't offer OPFS in private browsing, so <code>navigator.storage.getDirectory()</code> rejects with SecurityError. Catch the error and fall back to IndexedDB or memory for that session.</p>
+          </details>
+          <details>
+            <summary>Why does move() throw "Not enough arguments" in Safari?</summary>
+            <p>Safari's <code>move()</code> needs two arguments: the destination folder and the new name. <code>move('new.txt')</code> and <code>move(folder)</code> both throw <code>TypeError: Not enough arguments</code> in Safari 26.6. <code>move(folder, 'new.txt')</code> works in Chrome, Firefox and Safari, so always use that form.</p>
+          </details>
+          <details>
+            <summary>Can I use createSyncAccessHandle on the main thread?</summary>
+            <p>No. In Chrome, Firefox and Safari it only exists in workers. Chrome and Firefox expose it only in dedicated workers; Safari also exposes it in SharedWorkers. On the main thread, use <code>createWritable()</code> and <code>getFile()</code> instead.</p>
+          </details>
+          <details>
+            <summary>How much can I store in OPFS in Firefox and Safari?</summary>
+            <p>It depends on the disk. On my Mac with 240 GB free, <code>navigator.storage.estimate()</code> reported 10.74 GB for Firefox 160 and Chrome 159, and 82.46 GB for Safari 26.6. OPFS shares that quota with IndexedDB and the Cache API, so always check <code>estimate()</code> instead of assuming a number.</p>
+          </details>
+        </section>
+
+        <aside class="cs-cta">
+          <div>
+            <p class="eyebrow">Work with me</p>
+            <h2>Browser storage acting up in Safari or Firefox?</h2>
+            <p>I build offline-first web apps on OPFS and IndexedDB, and make them work the same in Chrome, Firefox and Safari, private windows included. Freelance &amp; contract, remote (EU, CET).</p>
+          </div>
+          <div class="cs-cta-actions">
+            <a href="/#contact" class="btn btn-primary">Get in touch</a>
+            <a href="/#services" class="btn btn-ghost">See services</a>
+          </div>
+        </aside>
+
+        <section class="cs-related">
+          <h2>Related</h2>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/opfs-vs-indexeddb-benchmark/"><span class="rel-kicker">Browser storage</span><strong>OPFS vs IndexedDB: a benchmark you can run yourself</strong></a><a class="card rel-card" href="/guides/opfs-multiple-tabs/"><span class="rel-kicker">Browser storage</span><strong>OPFS in multiple tabs: fixing NoModificationAllowedError</strong></a><a class="card rel-card" href="/guides/localstorage-done-right/"><span class="rel-kicker">Browser storage</span><strong>localStorage done right: a safe 30-line wrapper</strong></a><a class="card rel-card" href="/guides/ios-safari-60fps-limit/"><span class="rel-kicker">Web performance</span><strong>The iOS Safari 60fps limit: making web apps feel native</strong></a></div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="footer-year">2026</span> Asset.plus · Alexandru Cobuz</span>
+      <a href="/guides/" class="footer-link">All guides →</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script>
+(() => {
+  const btn = document.getElementById('opfs-check');
+  const out = document.getElementById('opfs-out');
+  if (!btn || !out) return;
+  const DIR = 'asset-plus-opfs-check';
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const errName = (e) => (e && e.name ? e.name : String(e));
+
+  // Runs inside a dedicated worker or a SharedWorker
+  const workerSrc = `
+    const DIR = '${DIR}';
+    async function check() {
+      const r = {};
+      try {
+        const root = await navigator.storage.getDirectory();
+        const dir = await root.getDirectoryHandle(DIR, { create: true });
+        const file = await dir.getFileHandle('worker.bin', { create: true });
+        r.sync = typeof file.createSyncAccessHandle === 'function';
+        if (r.sync) {
+          const h = await file.createSyncAccessHandle();
+          const n = h.write(new Uint8Array([1, 2, 3]), { at: 0 });
+          r.syncValues = !(n && typeof n.then === 'function');
+          try { const h2 = await file.createSyncAccessHandle(); h2.close(); r.lockError = 'none'; }
+          catch (e) { r.lockError = e.name; }
+          h.close();
+        }
+      } catch (e) { r.error = e.name; }
+      return r;
+    }
+    if ('onconnect' in self) onconnect = (e) => { const p = e.ports[0]; check().then((r) => p.postMessage(r)); };
+    else check().then((r) => postMessage(r));
+  `;
+  const url = URL.createObjectURL(new Blob([workerSrc], { type: 'text/javascript' }));
+  const runWorker = (shared) => new Promise((resolve) => {
+    const timer = setTimeout(() => resolve({ error: 'timeout' }), 8000);
+    try {
+      const w = shared ? new SharedWorker(url) : new Worker(url);
+      const port = shared ? w.port : w;
+      port.onmessage = (e) => { clearTimeout(timer); resolve(e.data); };
+      if (shared) port.start();
+      w.onerror = () => { clearTimeout(timer); resolve({ error: 'worker error' }); };
+    } catch (e) { clearTimeout(timer); resolve({ error: errName(e) }); }
+  });
+
+  btn.addEventListener('click', async () => {
+    btn.disabled = true;
+    out.innerHTML = '<p class="bench-meta">Running…</p>';
+    const rows = [];
+    const add = (label, value, good) => rows.push([label, value, good]);
+    let root = null;
+    try {
+      root = await navigator.storage.getDirectory();
+      add('OPFS available (getDirectory)', 'Yes', true);
+    } catch (e) {
+      add('OPFS available (getDirectory)', 'No: ' + errName(e) + (e && e.name === 'SecurityError' ? ' (private window?)' : ''), false);
+    }
+    if (root) {
+      const dir = await root.getDirectoryHandle(DIR, { create: true });
+      try {
+        const f = await dir.getFileHandle('main.txt', { create: true });
+        const w = await f.createWritable(); await w.write('hello'); await w.close();
+        add('createWritable() on the main thread', (await (await f.getFile()).text()) === 'hello' ? 'Yes' : 'Wrong content', true);
+      } catch (e) { add('createWritable() on the main thread', 'No: ' + errName(e), false); }
+      try {
+        const f = await dir.getFileHandle('a.txt', { create: true });
+        await f.move('b.txt');
+        add("move('name') with one argument", 'Works', true);
+      } catch (e) { add("move('name') with one argument", 'Fails: ' + errName(e), false); }
+      try {
+        const f = await dir.getFileHandle('c.txt', { create: true });
+        await f.move(dir, 'd.txt');
+        add("move(folder, 'name')", 'Works', true);
+      } catch (e) { add("move(folder, 'name')", 'Fails: ' + errName(e), false); }
+      const dw = await runWorker(false);
+      add('Sync handle in a dedicated worker', dw.error ? 'No: ' + dw.error : (dw.sync ? 'Yes' : 'No'), !!dw.sync);
+      if (dw.lockError) add('Error when the file is already open', dw.lockError, null);
+      if (typeof SharedWorker === 'function') {
+        const sw = await runWorker(true);
+        add('Sync handle in a SharedWorker', sw.error ? 'No: ' + sw.error : (sw.sync ? 'Yes' : 'No'), null);
+      } else add('Sync handle in a SharedWorker', 'No SharedWorker', null);
+      add('FileSystemObserver', typeof window.FileSystemObserver === 'function' ? 'Yes' : 'No', null);
+      try {
+        const e = await navigator.storage.estimate();
+        add('Reported quota', (e.quota / 1e9).toFixed(2) + ' GB', null);
+      } catch (e) { add('Reported quota', 'Unknown', null); }
+      try { await root.removeEntry(DIR, { recursive: true }); } catch (e) {}
+    }
+    out.innerHTML = '<div class="cs-table-wrap"><table class="cs-table"><thead><tr><th>Check</th><th>Your browser</th></tr></thead><tbody>' +
+      rows.map(([k, v]) => '<tr><td>' + esc(k) + '</td><td>' + esc(v) + '</td></tr>').join('') +
+      '</tbody></table></div><p class="bench-meta">' + esc(navigator.userAgent) + '</p>';
+    btn.disabled = false;
+  });
+})();
+  </script>
+</body>
+
+</html>

@@ -138,4 +138,11 @@
       <image:loc>https://asset.plus/assets/cards/node-24-memory-optimization-16x9.jpg</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://asset.plus/guides/opfs-firefox-safari/</loc>
+    <lastmod>2026-12-18</lastmod>
+    <image:image>
+      <image:loc>https://asset.plus/assets/cards/opfs-firefox-safari-16x9.jpg</image:loc>
+    </image:image>
+  </url>
 </urlset>
