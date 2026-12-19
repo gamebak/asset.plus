@@ -72,7 +72,7 @@ body {
   overflow-x: hidden;
 }
 
-h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -0.02em; }
+h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: break-word; } /* long API names in titles can't widen the page */
 p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 img { display: block; max-width: 100%; height: auto; }
@@ -485,6 +485,7 @@ img { display: block; max-width: 100%; height: auto; }
   gap: 56px;
   align-items: center;
 }
+.origin-copy { min-width: 0; } /* grid item: may shrink below its content on 320px phones */
 .origin-copy .section-head { margin-bottom: 32px; }
 
 .then-now {
@@ -724,7 +725,12 @@ img { display: block; max-width: 100%; height: auto; }
 .cs-body a:not(.btn):not(.card):hover { color: var(--accent); }
 .cs-body :not(pre) > code {
   font-family: var(--mono); font-size: 0.86em; padding: 1px 6px; border-radius: 6px;
-  background: var(--accent-soft); color: var(--text); white-space: nowrap;
+  background: var(--accent-soft); color: var(--text);
+  /* Long snippets wrap instead of widening the page on phones: break at
+     spaces first, inside a word only when it can't fit on its own line.
+     clone repeats the padding and rounded background on every line. */
+  white-space: normal; overflow-wrap: break-word;
+  -webkit-box-decoration-break: clone; box-decoration-break: clone;
 }
 
 .cs-code { margin: 20px 0; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: #0d1117; }
@@ -918,6 +924,14 @@ img { display: block; max-width: 100%; height: auto; }
   .hero-cta .btn { flex: 1; padding: 0 12px; white-space: nowrap; }
   .card { padding: 22px; }
   .card-media { margin: -22px -22px 10px; }
+}
+
+/* 320px phones: the one-line "then → now" rows don't fit, so let them wrap
+   between the parts while each part stays together */
+@media (max-width: 360px) {
+  .then-now > div { grid-template-columns: 64px minmax(0, 1fr); }
+  .then-now dd { flex-wrap: wrap; white-space: normal; row-gap: 2px; }
+  .then-now dd > span { white-space: nowrap; }
 }
 
 .inline-link { color: var(--accent); font-weight: 600; white-space: nowrap; }

@@ -145,4 +145,11 @@
       <image:loc>https://asset.plus/assets/cards/opfs-firefox-safari-16x9.jpg</image:loc>
     </image:image>
   </url>
+  <url>
+    <loc>https://asset.plus/guides/circular-progress-bar-svg-web-component/</loc>
+    <lastmod>2026-12-19</lastmod>
+    <image:image>
+      <image:loc>https://asset.plus/assets/cards/circular-progress-bar-svg-web-component-16x9.jpg</image:loc>
+    </image:image>
+  </url>
 </urlset>
