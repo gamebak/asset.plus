@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
   <url>
     <loc>https://asset.plus/</loc>
     <lastmod>2026-12-22</lastmod>
@@ -133,7 +133,7 @@
   </url>
   <url>
     <loc>https://asset.plus/guides/node-24-memory-optimization/</loc>
-    <lastmod>2026-12-12</lastmod>
+    <lastmod>2026-12-22</lastmod>
     <image:image>
       <image:loc>https://asset.plus/assets/cards/node-24-memory-optimization-16x9.jpg</image:loc>
     </image:image>
@@ -158,5 +158,18 @@
     <image:image>
       <image:loc>https://asset.plus/assets/cards/what-are-web-components-16x9.jpg</image:loc>
     </image:image>
+  </url>
+  <url>
+    <loc>https://asset.plus/guides/node-24-memory-optimization/video/</loc>
+    <lastmod>2026-12-22</lastmod>
+    <video:video>
+      <video:thumbnail_loc>https://asset.plus/assets/video/node24-memory-reel-16x9.jpg</video:thumbnail_loc>
+      <video:title>Node.js 24 memory tips in 18 seconds</video:title>
+      <video:description>Measured on Node.js 24.16: streaming a 117 MB file peaked at 81 MB instead of 589 MB, typed arrays stored one million points in 15.3 MB instead of 78.1 MB, and --max-old-space-size=4096 limits the heap, not the process.</video:description>
+      <video:content_loc>https://asset.plus/assets/video/node24-memory-reel.mp4</video:content_loc>
+      <video:duration>18</video:duration>
+      <video:publication_date>2026-12-22T09:00:00+02:00</video:publication_date>
+      <video:family_friendly>yes</video:family_friendly>
+    </video:video>
   </url>
 </urlset>

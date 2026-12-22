@@ -51,7 +51,7 @@
         "https://asset.plus/assets/cards/node-24-memory-optimization-1x1.jpg"
       ],
       "datePublished": "2026-12-12T09:00:00+02:00",
-      "dateModified": "2026-12-12T09:00:00+02:00",
+      "dateModified": "2026-12-22T09:00:00+02:00",
       "author": {
         "@id": "https://asset.plus/#person"
       },
@@ -166,6 +166,11 @@
       if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
     } catch (e) {}
   </script>
+  <style>
+    .cs-video { margin: 20px auto 0; max-width: 340px; }
+    .cs-video video { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; border-radius: 16px; background: #0b0e13; border: 1px solid var(--border); }
+    .cs-video figcaption { margin-top: 10px; font-size: 14px; color: var(--muted); text-align: center; }
+  </style>
 </head>
 
 <body>
@@ -226,6 +231,18 @@
             <li><strong>The biggest wins are in your code:</strong> stream large files, store big numeric data in typed arrays, and put a size limit on every cache.</li>
             <li><strong>Node 24 trades memory for speed in the young generation.</strong> In a tight container, <code>--max-semi-space-size=32</code> cut RSS by about 90 MB in my test without slowing it down.</li>
           </ul>
+        </section>
+
+        <section>
+          <h2>The 18-second version</h2>
+          <p>The two biggest results and the 4 GB flag, in a short clip. It has no sound.</p>
+          <figure class="cs-video">
+            <video controls muted playsinline preload="none" width="1080" height="1920" poster="/assets/video/node24-memory-reel-poster.jpg" aria-label="Node.js 24 memory tips in 18 seconds">
+              <source src="/assets/video/node24-memory-reel.mp4" type="video/mp4">
+              <a href="/assets/video/node24-memory-reel.mp4">Download the video (MP4, 3.4 MB)</a>
+            </video>
+            <figcaption>18 seconds, no sound · <a href="/guides/node-24-memory-optimization/video/">Video page with transcript</a></figcaption>
+          </figure>
         </section>
 
         <section>
