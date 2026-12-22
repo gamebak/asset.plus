@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>What are Web Components? Native, isolated UI with its own CSS and JS</title>
+  <meta name="description" content="What Web Components are and how to use them to split an app into native, isolated parts with their own CSS and JavaScript. Tested examples, no framework needed.">
+  <meta name="author" content="Alexandru Cobuz">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://asset.plus/guides/what-are-web-components/">
+  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Asset.plus">
+  <meta property="og:url" content="https://asset.plus/guides/what-are-web-components/">
+  <meta property="og:title" content="What are Web Components? Native, isolated UI with its own CSS and JS">
+  <meta property="og:description" content="What Web Components are and how to use them to split an app into native, isolated parts with their own CSS and JavaScript. Tested examples, no framework needed.">
+  <meta property="og:image" content="https://asset.plus/assets/cards/what-are-web-components-16x9.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="675">
+  <meta property="og:image:alt" content="Cover image for “What are Web Components? Native, isolated UI with its own CSS and JS”">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:site" content="@CobuzAlexandru">
+  <meta name="twitter:title" content="What are Web Components? Native, isolated UI with its own CSS and JS">
+  <meta name="twitter:description" content="What Web Components are and how to use them to split an app into native, isolated parts with their own CSS and JavaScript. Tested examples, no framework needed.">
+  <meta name="twitter:image" content="https://asset.plus/assets/cards/what-are-web-components-16x9.jpg">
+  <meta name="twitter:image:alt" content="Cover image for “What are Web Components? Native, isolated UI with its own CSS and JS”">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"></noscript>
+  <link rel="stylesheet" href="/styles.css">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Article",
+      "@id": "https://asset.plus/guides/what-are-web-components/#article",
+      "headline": "What are Web Components? Native, isolated UI with its own CSS and JS",
+      "description": "What Web Components are and how to use them to split an app into native, isolated parts with their own CSS and JavaScript. Tested examples, no framework needed.",
+      "image": [
+        "https://asset.plus/assets/cards/what-are-web-components-16x9.jpg",
+        "https://asset.plus/assets/cards/what-are-web-components-4x3.jpg",
+        "https://asset.plus/assets/cards/what-are-web-components-1x1.jpg"
+      ],
+      "datePublished": "2026-12-22T09:00:00+02:00",
+      "dateModified": "2026-12-22T09:00:00+02:00",
+      "author": {
+        "@id": "https://asset.plus/#person"
+      },
+      "publisher": {
+        "@id": "https://asset.plus/#person"
+      },
+      "mainEntityOfPage": "https://asset.plus/guides/what-are-web-components/",
+      "about": [
+        "Web Components",
+        "Custom elements",
+        "Shadow DOM",
+        "CSS encapsulation",
+        "Form-associated custom elements",
+        "Lazy loading",
+        "JavaScript"
+      ]
+    },
+    {
+      "@type": "Person",
+      "@id": "https://asset.plus/#person",
+      "name": "Alexandru Cobuz",
+      "url": "https://asset.plus/",
+      "jobTitle": "Senior Full-Stack Engineer",
+      "sameAs": [
+        "https://www.linkedin.com/in/alexandru-cobuz/",
+        "https://x.com/CobuzAlexandru",
+        "https://github.com/gamebak"
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Home",
+          "item": "https://asset.plus/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Guides",
+          "item": "https://asset.plus/guides/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "What are Web Components?",
+          "item": "https://asset.plus/guides/what-are-web-components/"
+        }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What are Web Components?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Web Components are a set of browser standards for making your own HTML elements: custom elements give a tag its own JavaScript class, shadow DOM gives it private markup and CSS, and <template> and <slot> let it render content passed in by the page. They work in every current browser without a framework."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can a Web Component have its own CSS?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Styles inside a shadow root only apply inside it, and the page's selectors don't reach in, not even with !important. Inherited properties such as font and color, and CSS custom properties, do pass in, which is how you theme a component on purpose. ::part() exposes chosen elements for outside styling."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do Web Components work with React and Vue?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Vue has supported custom elements for a long time, and React 19 added full support: it sets matching props as properties instead of attributes and can listen to custom events. A Web Component is used like any other HTML tag in both."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are Web Components supported in all browsers?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Custom elements, shadow DOM, templates and slots have worked in Chrome, Edge, Firefox and Safari since 2020. Newer additions arrived later and differ between browsers, for example scoped custom element registries, so check support for those."
+          }
+        }
+      ]
+    }
+  ]
+}
+  </script>
+  <script>
+    document.documentElement.classList.add('js');
+    try {
+      var t = localStorage.getItem('theme');
+      if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t;
+    } catch (e) {}
+  </script>
+  <style>
+    .wc-demo { display: grid; gap: 14px; }
+    .wc-demo .bench-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .wc-demo label { font-size: 14px; }
+    /* Deliberately hostile page CSS: it hits the plain paragraph, not the component */
+    .wc-hostile p { color: crimson !important; font-family: Georgia, serif; text-transform: uppercase; letter-spacing: .1em; }
+    .wc-hostile button { background: crimson !important; border-radius: 0 !important; }
+  </style>
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/" class="logo" aria-label="Asset.plus — home">
+        <img class="logo-mark" src="/favicon.svg" alt="" width="32" height="32">
+        <span class="logo-text">
+          <span class="logo-name">Asset<span class="logo-dot">.</span>plus</span>
+          <span class="logo-sub">Web &amp; Software Development</span>
+        </span>
+      </a>
+      <nav class="nav" aria-label="Primary">
+        <a href="/#services">Services</a>
+        <a href="/#experience">Experience</a>
+        <a href="/guides/">Guides</a>
+        <a href="/#contact">Contact</a>
+      </nav>
+      <div class="header-actions">
+        <button class="theme-btn" id="theme-toggle" type="button" aria-label="Toggle dark mode">
+          <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" />
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z" />
+          </svg>
+        </button>
+        <a href="/#contact" class="btn btn-primary btn-sm header-cta">Get in touch</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <article class="cs">
+      <header class="cs-hero">
+        <div class="container cs-narrow">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides/">Guides</a><span aria-hidden="true">/</span><span aria-current="page">What are Web Components?</span>
+          </nav>
+          <p class="eyebrow">Guide · Web components</p>
+          <h1>What are Web Components? Native, isolated UI with its own CSS and JS</h1>
+          <p class="cs-lead"><strong>Web Components let you make your own HTML tags, each with private markup, CSS and JavaScript, using only what the browser already has.</strong> That makes them a native way to split an app into parts that can't break each other: a page stylesheet can't restyle a component, a component's styles can't leak onto the page, and two components can use the same IDs and class names. I tested what crosses that boundary and what doesn't, and the patterns I use to split a real app into parts.</p>
+          <p class="cs-byline">By <a href="/">Alexandru Cobuz</a> · Senior full-stack engineer · 10 min read</p>
+        </div>
+      </header>
+
+      <div class="container cs-narrow cs-body">
+
+        <section>
+          <h2>The short answer</h2>
+          <ul class="cs-list">
+            <li><strong>Three standards, one idea.</strong> Custom elements give a tag a JavaScript class, shadow DOM gives it private markup and CSS, and <code>&lt;slot&gt;</code> places the page's content inside it.</li>
+            <li><strong>CSS is isolated in both directions.</strong> Page selectors don't reach in, not even with <code>!important</code>, and the component's styles don't leak out. Fonts, colors and CSS variables still pass in, which is how you theme it.</li>
+            <li><strong>The DOM is private too.</strong> <code>document.querySelector</code> and <code>getElementById</code> don't find anything inside, so IDs and class names never clash.</li>
+            <li><strong>Data goes in, events come out.</strong> Attributes and properties go in; <code>CustomEvent</code>s on the element come out. That's the whole contract between a component and the rest of the app.</li>
+            <li><strong>Each part can load on its own.</strong> A tag can sit in the page before its code exists, and a dynamic <code>import()</code> loads it when it's needed.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Try it first</h2>
+          <p>This box has deliberately hostile CSS: every <code>&lt;p&gt;</code> and <code>&lt;button&gt;</code> in it is forced to crimson with <code>!important</code>. The plain paragraph gets hit. The <code>&lt;like-button&gt;</code> next to it is a Web Component defined on this page, and its own styles survive. Change its accent, which is passed in through one CSS variable, and click it: the page only hears about it through an event.</p>
+          <div class="bench card wc-demo wc-hostile">
+            <p>A plain paragraph: the page CSS hits me.</p>
+            <like-button id="wc-like" label="Useful guide"></like-button>
+            <div class="bench-controls">
+              <label>Accent <select id="wc-accent"><option value="">Default</option><option value="#16a34a">Green</option><option value="#ea580c">Orange</option><option value="#7c3aed">Purple</option></select></label>
+            </div>
+            <div class="bench-meta" id="wc-log" aria-live="polite">Events from the component appear here.</div>
+          </div>
+        </section>
+
+        <section>
+          <h2>1. What Web Components are</h2>
+          <p>"Web Components" is a name for a few browser standards that work together. None of them needs a library:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Standard</th><th>What it gives you</th></tr></thead>
+              <tbody>
+                <tr><td>Custom elements</td><td>Your own tag, like <code>&lt;like-button&gt;</code>, backed by a JavaScript class with lifecycle callbacks.</td></tr>
+                <tr><td>Shadow DOM</td><td>A private DOM tree inside the element, with its own scoped CSS.</td></tr>
+                <tr><td><code>&lt;template&gt;</code> and <code>&lt;slot&gt;</code></td><td>Markup that isn't rendered until you use it, and placeholders where the page's own content appears.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>These have worked in Chrome, Edge, Firefox and Safari since 2020; MDN lists the custom elements registry as <a href="https://developer.mozilla.org/en-US/docs/Web/API/CustomElementRegistry" target="_blank" rel="nofollow noopener">widely available since January 2020</a>. A complete component is one class:</p>
+          <figure class="cs-code"><figcaption>JavaScript · a whole component</figcaption><pre><code>class LikeButton extends HTMLElement {
+  static observedAttributes = ['label'];
+  #count = 0;
+
+  constructor() {
+    super();
+    this.attachShadow({ mode: 'open' }).innerHTML = `
+      &lt;style&gt;
+        button { font: inherit; padding: 8px 14px; border-radius: 999px;
+                 border: 1px solid var(--accent, #2563eb); background: none; cursor: pointer; }
+        p { margin: 0 0 6px; font-weight: 600; }
+      &lt;/style&gt;
+      &lt;p&gt;&lt;/p&gt;
+      &lt;button type="button"&gt;♥ &lt;span&gt;0&lt;/span&gt;&lt;/button&gt;`;
+    this.shadowRoot.querySelector('button').addEventListener('click', () =&gt; this.like());
+  }
+
+  connectedCallback() { this.#render(); }                 // added to the page
+  disconnectedCallback() { /* stop timers, observers */ }  // removed from the page
+  attributeChangedCallback() { this.#render(); }           // an observed attribute changed
+
+  like() {
+    this.#count++;
+    this.#render();
+    this.dispatchEvent(new CustomEvent('like', { bubbles: true, detail: { count: this.#count } }));
+  }
+
+  #render() {
+    this.shadowRoot.querySelector('p').textContent = this.getAttribute('label') ?? '';
+    this.shadowRoot.querySelector('span').textContent = this.#count;
+  }
+}
+
+customElements.define('like-button', LikeButton);</code></pre></figure>
+          <p>After that, <code>&lt;like-button label="Useful guide"&gt;&lt;/like-button&gt;</code> works anywhere in the page, in plain HTML, in a CMS template or inside a framework. The tag name must contain a hyphen, so it can never collide with a future HTML element.</p>
+        </section>
+
+        <section>
+          <h2>2. Its own CSS: what crosses the boundary</h2>
+          <p>This is the part that makes Web Components useful for splitting an app. I built a test page with aggressive global CSS, including <code>p { color: red !important }</code>, and a component with its own <code>p</code> and <code>.title</code> rules, then read the computed styles in Chrome 159:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>What I tried</th><th>Result</th></tr></thead>
+              <tbody>
+                <tr><td>Page selector <code>p { … !important }</code> on the component's <code>&lt;p&gt;</code></td><td>Didn't apply</td></tr>
+                <tr><td>Component rule <code>p { font-size: 14px }</code> on the page's <code>&lt;p&gt;</code></td><td>Didn't apply: the page's paragraph stayed 40px</td></tr>
+                <tr><td>Inherited properties: <code>font-family</code> and <code>color</code> from <code>body</code></td><td>Passed in</td></tr>
+                <tr><td>CSS custom property <code>--brand</code> set on the page</td><td>Passed in</td></tr>
+                <tr><td>Page styles on the host element itself (<code>my-card { padding: 7px }</code>)</td><td>Won over the component's <code>:host { padding: 1px }</code></td></tr>
+                <tr><td><code>my-card::part(cta)</code> on a button marked <code>part="cta"</code></td><td>Applied</td></tr>
+                <tr><td>Page styles on slotted content</td><td>Applied: it's still the page's own markup</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>So the boundary isn't a wall, it's a contract with three deliberate doors:</p>
+          <ul class="cs-list">
+            <li><strong>Inheritance,</strong> so a component picks up the page's font and text color and fits in without any effort.</li>
+            <li><strong>CSS custom properties,</strong> for the things you want to be themeable, like <code>--accent</code> in the demo above. Always give a fallback: <code>var(--accent, #2563eb)</code>.</li>
+            <li><strong><code>::part()</code>,</strong> for the rare case where the page needs to style a specific inner element. Everything without a <code>part</code> stays private.</li>
+          </ul>
+          <p>The host rule is worth remembering: <code>:host</code> styles are defaults, and the page can override them on the element itself. That's what you want: the component decides how it looks inside, the page decides where it sits and how much space it gets.</p>
+        </section>
+
+        <section>
+          <h2>3. Its own DOM and JavaScript</h2>
+          <p>The same isolation applies to the DOM. On the test page, the component had an element with <code>id="same"</code>, and so did the page:</p>
+          <ul class="cs-list">
+            <li><code>document.getElementById('same')</code> returned the page's element, not the component's.</li>
+            <li><code>document.querySelectorAll('.title')</code> found <strong>0</strong> elements, even though every component had one.</li>
+            <li>Two instances of the component each had their own <code>#same</code>, and <code>shadowRoot.getElementById()</code> found the right one in each.</li>
+          </ul>
+          <p>In practice this means a component's code can use short, simple IDs and classes without a naming convention like BEM, and page scripts can't accidentally grab its internals.</p>
+          <p>Events follow a rule called retargeting. When I clicked a button inside the component, a <code>click</code> listener on <code>document</code> saw <code>event.target</code> as the component itself, not the button; <code>event.composedPath()[0]</code> was still the button. Custom events behaved like this:</p>
+          <div class="cs-table-wrap">
+            <table class="cs-table">
+              <thead><tr><th>Event dispatched</th><th>Heard on <code>document</code>?</th></tr></thead>
+              <tbody>
+                <tr><td>On the host: <code>this.dispatchEvent(new CustomEvent('card-buy', { bubbles: true }))</code></td><td>yes, target: the component</td></tr>
+                <tr><td>On an inner element, <code>bubbles: true</code></td><td>no, it stops at the shadow root</td></tr>
+                <tr><td>On an inner element, <code>bubbles: true, composed: true</code></td><td>yes, target: the component</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p>The simplest rule is to always dispatch your public events from <code>this</code>, the host. Then you never need <code>composed</code>, and internal events stay internal.</p>
+        </section>
+
+        <section>
+          <h2>4. Splitting an app into parts</h2>
+          <p>Put the last two sections together and you have a native module system for UI: each part of the app is a tag with a small public surface, and its internals can change without anything else noticing. The contract looks like this:</p>
+          <ul class="cs-list">
+            <li><strong>In:</strong> attributes for simple strings and numbers (<code>&lt;cart-summary currency="EUR"&gt;</code>), properties for objects and arrays (<code>el.items = [...]</code>).</li>
+            <li><strong>Out:</strong> <code>CustomEvent</code>s from the host, with data in <code>detail</code>.</li>
+            <li><strong>Theme:</strong> a few documented CSS custom properties.</li>
+          </ul>
+          <p>Because the tag can be in the HTML before its class is defined, each part can also have its own JavaScript file that only loads when it's needed. Until then the element is "undefined", and <code>:not(:defined)</code> lets you reserve its space so nothing jumps when it arrives:</p>
+          <figure class="cs-code"><figcaption>CSS + JavaScript · load a part only when it's on the page</figcaption><pre><code>/* Reserve space until the code has loaded */
+order-history:not(:defined) { display: block; min-height: 320px; }
+
+// Load each component's file the first time its tag is on screen
+const parts = {
+  'order-history': () =&gt; import('/components/order-history.js'),
+  'support-chat':  () =&gt; import('/components/support-chat.js'),
+};
+
+const io = new IntersectionObserver((entries) =&gt; {
+  for (const e of entries) {
+    if (!e.isIntersecting) continue;
+    io.unobserve(e.target);
+    parts[e.target.localName]?.();
+  }
+}, { rootMargin: '200px' });
+
+for (const tag of Object.keys(parts)) {
+  document.querySelectorAll(tag).forEach((el) =&gt; io.observe(el));
+}</code></pre></figure>
+          <p>I tested the simpler version, a plain <code>import()</code> followed by <code>customElements.whenDefined()</code>: the element in the page upgraded and rendered as soon as its file loaded, and kept the reserved height until then. Elements that already exist are upgraded automatically; you don't need to touch them.</p>
+          <p>This also works inside frameworks. Vue has supported custom elements for years, and <a href="https://react.dev/blog/2024/12/05/react-19" target="_blank" rel="nofollow noopener">React 19 added full support</a>: it sets props as properties when the element has a matching property, and passes everything else as attributes. A component written once can be used by a team on React and a team on plain HTML.</p>
+        </section>
+
+        <section>
+          <h2>5. Sharing styles without losing isolation</h2>
+          <p>Isolation has a cost: a shadow root doesn't see your design system's stylesheet. Copying the same <code>&lt;style&gt;</code> into every instance works, but there's a better way. A constructable stylesheet is parsed once and shared by every shadow root that adopts it:</p>
+          <figure class="cs-code"><figcaption>JavaScript · one parsed stylesheet for every instance</figcaption><pre><code>const sheet = new CSSStyleSheet();
+sheet.replaceSync(`button { border-radius: 999px; padding: 8px 14px; }`);
+
+class LikeButton extends HTMLElement {
+  constructor() {
+    super();
+    const root = this.attachShadow({ mode: 'open' });
+    root.adoptedStyleSheets = [sheet]; // shared, not copied
+  }
+}</code></pre></figure>
+          <p>A newer option skips the string entirely: CSS module scripts import a real <code>.css</code> file as a stylesheet object. In Chrome 159, <code>import sheet from './card.css' with { type: 'css' }</code> gave me a <code>CSSStyleSheet</code> with the file's rules. Check support in the other browsers you need before relying on it; constructable stylesheets with <code>replaceSync()</code> are the safe default.</p>
+        </section>
+
+        <section>
+          <h2>6. Native form fields</h2>
+          <p>A custom input used to be the weak spot: a <code>&lt;form&gt;</code> ignored it, so people hid a real <code>&lt;input&gt;</code> next to it. Form-associated custom elements fix that. One static flag and <code>ElementInternals</code> make the element a real form field:</p>
+          <figure class="cs-code"><figcaption>JavaScript · a rating field that submits with the form</figcaption><pre><code>class RatingInput extends HTMLElement {
+  static formAssociated = true;
+  #internals = this.attachInternals();
+  #value = 0;
+
+  get value() { return this.#value; }
+  set value(v) {
+    this.#value = Number(v);
+    this.#internals.setFormValue(this.#value ? String(this.#value) : null);
+    if (this.hasAttribute('required') &amp;&amp; !this.#value) {
+      this.#internals.setValidity({ valueMissing: true }, 'Pick a rating');
+    } else {
+      this.#internals.setValidity({});
+    }
+  }
+
+  connectedCallback() { this.value = this.#value; }
+  formResetCallback() { this.value = 0; } // the form's reset button
+}
+
+customElements.define('rating-input', RatingInput);</code></pre></figure>
+          <p>With <code>&lt;rating-input name="stars" required&gt;</code> inside a form, this is what I measured:</p>
+          <ul class="cs-list">
+            <li>Empty, <code>form.checkValidity()</code> was <code>false</code> and the element matched <code>:invalid</code>, so you can style it with the same CSS as native fields.</li>
+            <li>After setting the value to 4, <code>new FormData(form)</code> contained <code>stars=4</code>.</li>
+            <li>It was listed in <code>form.elements</code>, and <code>form.reset()</code> called <code>formResetCallback</code>, which cleared the value.</li>
+          </ul>
+          <p>A full version also needs keyboard support and an ARIA role, which <code>ElementInternals</code> can set too. I covered that part in my <a href="/guides/circular-progress-bar-svg-web-component/">accessible progress circle guide</a>.</p>
+        </section>
+
+        <section>
+          <h2>7. Two components, one tag name</h2>
+          <p>Tag names are global. When two parts of an app, or two versions of a library, both want <code>my-card</code>, the second <code>customElements.define()</code> throws. I got <code>NotSupportedError</code>. On a large app with independent teams, that's a real risk.</p>
+          <p>Scoped custom element registries fix it: a shadow root can have its own registry, where <code>my-card</code> means something else. In Chrome 159, a scoped <code>my-card</code> rendered its own version while the global one kept working on the same page:</p>
+          <figure class="cs-code"><figcaption>JavaScript · a second my-card, private to one shadow root</figcaption><pre><code>const registry = new CustomElementRegistry();
+registry.define('my-card', class extends HTMLElement {
+  connectedCallback() { this.textContent = 'scoped version'; }
+});
+
+const root = host.attachShadow({ mode: 'open', customElementRegistry: registry });
+root.innerHTML = '&lt;my-card&gt;&lt;/my-card&gt;'; // uses the scoped class</code></pre></figure>
+          <p>Chrome's announcement lists <a href="https://developer.chrome.com/blog/scoped-registries" target="_blank" rel="nofollow noopener">Chrome and Edge 146 and Safari 26</a>; Firefox support was still in progress when I checked. Until it's everywhere, a prefix per team or library (<code>shop-card</code>, <code>blog-card</code>) is the simple fix.</p>
+        </section>
+
+        <section>
+          <h2>What Web Components don't give you</h2>
+          <ul class="cs-list">
+            <li><strong>No reactivity or templating.</strong> You update the DOM yourself, as in <code>#render()</code> above. For complex UI that gets tedious, and a small library like <a href="https://lit.dev/" target="_blank" rel="nofollow noopener">Lit</a> adds reactive properties and templates on top of the same standards.</li>
+            <li><strong>Accessibility references don't cross the boundary.</strong> A <code>&lt;label for&gt;</code> or <code>aria-labelledby</code> on the page can't point to an ID inside a shadow root. Keep labels inside the component, or use <code>ElementInternals</code> for its role and name.</li>
+            <li><strong>Shadow roots need JavaScript to exist.</strong> Until the script runs, the element shows only its light DOM children. Declarative Shadow DOM (<code>&lt;template shadowrootmode="open"&gt;</code>) puts the shadow root in the HTML for parts that must look right on first paint.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>When to use them</h2>
+          <ul class="cs-list">
+            <li><strong>Use them</strong> for UI that has to work in more than one place: a design system, widgets shared between a React app and a CMS, embeds on other people's pages.</li>
+            <li><strong>Use them</strong> to split a large page into parts owned by different people, where CSS and ID clashes are a daily problem.</li>
+            <li><strong>Use them</strong> on static and server-rendered sites that need a bit of interactivity without a framework.</li>
+            <li><strong>Think twice</strong> inside a single-framework app where everything is already a framework component. You'd gain isolation but lose the framework's reactivity, for no reuse benefit.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Checklist</h2>
+          <ul class="cs-list">
+            <li><strong>Name tags with a prefix</strong> per team or library, and always with a hyphen.</li>
+            <li><strong>Keep styles inside the shadow root;</strong> expose theming through a few CSS custom properties with fallbacks.</li>
+            <li><strong>Use <code>part</code></strong> only for elements the page really needs to style.</li>
+            <li><strong>Take data in through attributes and properties,</strong> and send events out from the host.</li>
+            <li><strong>Load each part with <code>import()</code></strong> when it's needed, and reserve its space with <code>:not(:defined)</code>.</li>
+            <li><strong>Share CSS</strong> with <code>adoptedStyleSheets</code> instead of copying it into every instance.</li>
+            <li><strong>Make custom inputs form-associated</strong> instead of hiding a real <code>&lt;input&gt;</code>.</li>
+            <li><strong>Clean up in <code>disconnectedCallback</code>:</strong> timers, observers and listeners on <code>window</code>.</li>
+          </ul>
+        </section>
+
+        <section>
+          <h2>Sources and limits</h2>
+          <p>All tests ran in Chrome 159 on macOS on 22 December 2026, on a local test page; I didn't test Firefox or Safari for this guide. Browser support for scoped registries comes from Chrome's announcement, and React's custom element support from the React 19 release notes. References: MDN on <a href="https://developer.mozilla.org/en-US/docs/Web/API/Web_components" target="_blank" rel="nofollow noopener">Web Components</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/CSS/::part" target="_blank" rel="nofollow noopener"><code>::part()</code></a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/ElementInternals" target="_blank" rel="nofollow noopener"><code>ElementInternals</code></a> and <a href="https://developer.mozilla.org/en-US/docs/Web/API/Document/adoptedStyleSheets" target="_blank" rel="nofollow noopener"><code>adoptedStyleSheets</code></a>, and web.dev on <a href="https://web.dev/articles/more-capable-form-controls" target="_blank" rel="nofollow noopener">form-associated custom elements</a>.</p>
+        </section>
+
+        <section class="cs-faq">
+          <h2>FAQ</h2>
+          <details>
+            <summary>What are Web Components?</summary>
+            <p>Web Components are a set of browser standards for making your own HTML elements: custom elements give a tag its own JavaScript class, shadow DOM gives it private markup and CSS, and <code>&lt;template&gt;</code> and <code>&lt;slot&gt;</code> let it render content passed in by the page. They work in every current browser without a framework.</p>
+          </details>
+          <details>
+            <summary>Can a Web Component have its own CSS?</summary>
+            <p>Yes. Styles inside a shadow root only apply inside it, and the page's selectors don't reach in, not even with <code>!important</code>. Inherited properties such as font and color, and CSS custom properties, do pass in, which is how you theme a component on purpose. <code>::part()</code> exposes chosen elements for outside styling.</p>
+          </details>
+          <details>
+            <summary>Do Web Components work with React and Vue?</summary>
+            <p>Yes. Vue has supported custom elements for a long time, and React 19 added full support: it sets matching props as properties instead of attributes and can listen to custom events. A Web Component is used like any other HTML tag in both.</p>
+          </details>
+          <details>
+            <summary>Are Web Components supported in all browsers?</summary>
+            <p>Custom elements, shadow DOM, templates and slots have worked in Chrome, Edge, Firefox and Safari since 2020. Newer additions arrived later and differ between browsers, for example scoped custom element registries, so check support for those.</p>
+          </details>
+        </section>
+
+        <aside class="cs-cta">
+          <div>
+            <p class="eyebrow">Work with me</p>
+            <h2>Need UI components that work in every framework?</h2>
+            <p>I build accessible, dependency-free Web Components and front-ends that work the same in React, Vue and plain HTML. Freelance &amp; contract, remote (EU, CET).</p>
+          </div>
+          <div class="cs-cta-actions">
+            <a href="/#contact" class="btn btn-primary">Get in touch</a>
+            <a href="/#services" class="btn btn-ghost">See services</a>
+          </div>
+        </aside>
+
+        <section class="cs-related">
+          <h2>Related</h2>
+          <div class="rel-grid"><a class="card rel-card" href="/guides/circular-progress-bar-svg-web-component/"><span class="rel-kicker">Web components</span><strong>Circular progress bar with SVG: an accessible Web Component</strong></a><a class="card rel-card" href="/guides/reduce-npm-dependencies/"><span class="rel-kicker">Lean software</span><strong>Less code = more: reducing npm dependencies</strong></a><a class="card rel-card" href="/guides/vue-2-to-vue-3-migration/"><span class="rel-kicker">Vue &amp; Nuxt</span><strong>Vue 2 to Vue 3 migration</strong></a><a class="card rel-card" href="/guides/localstorage-done-right/"><span class="rel-kicker">Browser storage</span><strong>localStorage done right: a safe 30-line wrapper</strong></a></div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>© <span id="footer-year">2026</span> Asset.plus · Alexandru Cobuz</span>
+      <a href="/guides/" class="footer-link">All guides →</a>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script>
+(() => {
+  if (!('customElements' in window)) return;
+
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(`
+    :host { display: inline-block; }
+    p { margin: 0 0 8px; font-weight: 600; color: inherit; text-transform: none; letter-spacing: normal; }
+    button { font: inherit; display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px;
+             border-radius: 999px; border: 1px solid var(--accent, #2563eb); background: transparent;
+             color: var(--accent, #2563eb); cursor: pointer; }
+    button:hover { background: color-mix(in srgb, var(--accent, #2563eb) 12%, transparent); }
+    button:focus-visible { outline: 2px solid var(--accent, #2563eb); outline-offset: 2px; }
+  `);
+
+  class LikeButton extends HTMLElement {
+    static observedAttributes = ['label'];
+    #count = 0;
+    constructor() {
+      super();
+      const root = this.attachShadow({ mode: 'open' });
+      root.adoptedStyleSheets = [sheet];
+      root.innerHTML = '<p></p><button type="button" aria-label="Like">♥ <span>0</span></button>';
+      root.querySelector('button').addEventListener('click', () => this.like());
+    }
+    connectedCallback() { this.#render(); }
+    attributeChangedCallback() { this.#render(); }
+    like() {
+      this.#count++;
+      this.#render();
+      this.dispatchEvent(new CustomEvent('like', { bubbles: true, detail: { count: this.#count } }));
+    }
+    #render() {
+      this.shadowRoot.querySelector('p').textContent = this.getAttribute('label') || '';
+      this.shadowRoot.querySelector('span').textContent = String(this.#count);
+    }
+  }
+  if (!customElements.get('like-button')) customElements.define('like-button', LikeButton);
+
+  const el = document.getElementById('wc-like');
+  const log = document.getElementById('wc-log');
+  const accent = document.getElementById('wc-accent');
+  if (!el || !log || !accent) return;
+  document.addEventListener('like', (e) => {
+    log.textContent = 'Page heard "like" · target: <' + e.target.localName + '> · count: ' + e.detail.count;
+  });
+  accent.addEventListener('change', () => {
+    if (accent.value) el.style.setProperty('--accent', accent.value);
+    else el.style.removeProperty('--accent');
+  });
+})();
+  </script>
+</body>
+
+</html>
